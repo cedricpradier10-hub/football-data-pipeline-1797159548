@@ -1,0 +1,34 @@
+[
+  {
+    "id": "EXISTING_123",
+    "value_bets": [
+      {
+        "type": "1",
+        "home_team": "Team A",
+        "away_team": "Team B",
+        "ma_cote": 2.0,
+        "cote_bookmaker": 1.5,
+        "ecart_pct": 33.3,
+        "confiance": "ELEVEE",
+        "raison": "Test"
+      }
+    ],
+    "statut": "EN_ATTENTE"
+  },
+  {
+    "id": "TEST_NEW",
+    "value_bets": [
+      {
+        "type": "1",
+        "home_team": "Home",
+        "away_team": "Away",
+        "ma_cote": 2.0,
+        "cote_bookmaker": 1.5,
+        "ecart_pct": 33.3,
+        "confiance": "ELEVEE",
+        "raison": "Test"
+      }
+    ],
+    "statut": "EN_ATTENTE"
+  }
+]

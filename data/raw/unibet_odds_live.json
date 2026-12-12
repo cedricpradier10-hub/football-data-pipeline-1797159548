@@ -1,0 +1,679 @@
+{
+  "scraped_at": "2026-12-11T19:04:04.663662",
+  "source": "unibet.fr live scraping (Playwright)",
+  "leagues": {
+    "Premier League": {
+      "league_key": "ENG_1_premier-league",
+      "matches": [
+        {
+          "date": "2026-12-12",
+          "home": "Fulham",
+          "away": "Brentford",
+          "home_odds": 2.95,
+          "draw_odds": 3.4,
+          "away_odds": 2.1
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Liverpool",
+          "away": "Leeds Utd",
+          "home_odds": 1.83,
+          "draw_odds": 3.5,
+          "away_odds": 3.6
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Ipswich",
+          "away": "Newcastle",
+          "home_odds": 3.4,
+          "draw_odds": 3.4,
+          "away_odds": 1.93
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Man. City",
+          "away": "Chelsea",
+          "home_odds": 1.53,
+          "draw_odds": 4.3,
+          "away_odds": 4.5
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Arsenal",
+          "away": "Bournemouth",
+          "home_odds": 1.51,
+          "draw_odds": 3.9,
+          "away_odds": 5.1
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Brighton Hove",
+          "away": "Everton",
+          "home_odds": 1.62,
+          "draw_odds": 3.8,
+          "away_odds": 4.4
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Sunderland",
+          "away": "Nottingham F.",
+          "home_odds": 3.6,
+          "draw_odds": 3.0,
+          "away_odds": 2.0
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Coventry",
+          "away": "Aston Villa",
+          "home_odds": 3.5,
+          "draw_odds": 3.4,
+          "away_odds": 1.88
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Crystal Palace",
+          "away": "Man. United",
+          "home_odds": 2.95,
+          "draw_odds": 3.6,
+          "away_odds": 2.0
+        },
+        {
+          "date": "2026-12-14",
+          "home": "Hull City",
+          "away": "Tottenham",
+          "home_odds": 4.3,
+          "draw_odds": 3.5,
+          "away_odds": 1.66
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Brentford",
+          "away": "Newcastle",
+          "home_odds": 1.63,
+          "draw_odds": 3.7,
+          "away_odds": 3.6
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Bournemouth",
+          "away": "Coventry",
+          "home_odds": 1.31,
+          "draw_odds": 4.4,
+          "away_odds": 5.8
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Leeds Utd",
+          "away": "Fulham",
+          "home_odds": 1.68,
+          "draw_odds": 3.3,
+          "away_odds": 3.8
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Liverpool",
+          "away": "Tottenham",
+          "home_odds": 1.59,
+          "draw_odds": 3.7,
+          "away_odds": 3.9
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Sunderland",
+          "away": "Crystal Palace",
+          "home_odds": 1.86,
+          "draw_odds": 3.2,
+          "away_odds": 3.3
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Brighton Hove",
+          "away": "Ipswich",
+          "home_odds": 1.27,
+          "draw_odds": 4.6,
+          "away_odds": 6.3
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Nottingham F.",
+          "away": "Everton",
+          "home_odds": 1.83,
+          "draw_odds": 3.2,
+          "away_odds": 3.3
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Arsenal",
+          "away": "Man. United",
+          "home_odds": 1.34,
+          "draw_odds": 4.2,
+          "away_odds": 5.7
+        },
+        {
+          "date": "2026-12-21",
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "home_odds": 1.72,
+          "draw_odds": 3.6,
+          "away_odds": 3.3
+        }
+      ]
+    },
+    "Ligue 1": {
+      "league_key": "FRA_1_ligue-1",
+      "matches": [
+        {
+          "date": "2026-12-11",
+          "home": "Auxerre",
+          "away": "Toulouse",
+          "home_odds": 3.95,
+          "draw_odds": 3.85,
+          "away_odds": 1.83
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Paris SG",
+          "away": "Paris FC",
+          "home_odds": 1.37,
+          "draw_odds": 5.3,
+          "away_odds": 6.2
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Angers",
+          "away": "Strasbourg",
+          "home_odds": 3.6,
+          "draw_odds": 3.6,
+          "away_odds": 1.8
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Le Havre",
+          "away": "Le Mans",
+          "home_odds": 2.7,
+          "draw_odds": 3.2,
+          "away_odds": 2.35
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Brest",
+          "away": "Troyes",
+          "home_odds": 1.7,
+          "draw_odds": 3.6,
+          "away_odds": 4.2
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Nice",
+          "away": "Lens",
+          "home_odds": 2.25,
+          "draw_odds": 3.6,
+          "away_odds": 2.8
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Lorient",
+          "away": "Lille",
+          "home_odds": 2.9,
+          "draw_odds": 3.0,
+          "away_odds": 2.3
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Rennes",
+          "away": "Monaco",
+          "home_odds": 2.2,
+          "draw_odds": 3.4,
+          "away_odds": 2.75
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Lyon",
+          "away": "Marseille",
+          "home_odds": 2.1,
+          "draw_odds": 3.55,
+          "away_odds": 3.0
+        },
+        {
+          "date": "2027-01-02",
+          "home": "Brest",
+          "away": "Marseille",
+          "home_odds": 2.5,
+          "draw_odds": 3.3,
+          "away_odds": 2.2
+        },
+        {
+          "date": "2027-01-02",
+          "home": "Lorient",
+          "away": "Auxerre",
+          "home_odds": 1.6,
+          "draw_odds": 3.4,
+          "away_odds": 4.1
+        },
+        {
+          "date": "2027-01-03",
+          "home": "Paris FC",
+          "away": "Le Havre",
+          "home_odds": 1.25,
+          "draw_odds": 4.5,
+          "away_odds": 7.1
+        },
+        {
+          "date": "2027-01-03",
+          "home": "Lens",
+          "away": "Paris SG",
+          "home_odds": 4.2,
+          "draw_odds": 4.1,
+          "away_odds": 1.48
+        }
+      ]
+    },
+    "La Liga": {
+      "league_key": "ESP_1_la-liga",
+      "matches": [
+        {
+          "date": "2026-12-12",
+          "home": "Levante",
+          "away": "Alaves",
+          "home_odds": 2.65,
+          "draw_odds": 3.2,
+          "away_odds": 2.4
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Villarreal",
+          "away": "Rayo Vallecano",
+          "home_odds": 1.59,
+          "draw_odds": 3.9,
+          "away_odds": 4.4
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Betis Séville",
+          "away": "Santander",
+          "home_odds": 1.37,
+          "draw_odds": 4.3,
+          "away_odds": 5.0
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Atl. Madrid",
+          "away": "CF Valence",
+          "home_odds": 1.25,
+          "draw_odds": 5.2,
+          "away_odds": 8.5
+        },
+        {
+          "date": "2026-12-13",
+          "home": "La Corogne",
+          "away": "Ath. Bilbao",
+          "home_odds": 3.1,
+          "draw_odds": 3.2,
+          "away_odds": 2.05
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Real Sociedad",
+          "away": "Getafe",
+          "home_odds": 1.49,
+          "draw_odds": 4.0,
+          "away_odds": 5.4
+        },
+        {
+          "date": "2026-12-14",
+          "home": "Espanyol",
+          "away": "Celta Vigo",
+          "home_odds": 2.4,
+          "draw_odds": 3.0,
+          "away_odds": 2.7
+        },
+        {
+          "date": "2026-12-19",
+          "home": "FC Séville",
+          "away": "Santander",
+          "home_odds": 1.37,
+          "draw_odds": 4.3,
+          "away_odds": 5.0
+        },
+        {
+          "date": "2026-12-19",
+          "home": "CF Valence",
+          "away": "Espanyol",
+          "home_odds": 1.92,
+          "draw_odds": 3.1,
+          "away_odds": 3.1
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Osasuna",
+          "away": "Villarreal",
+          "home_odds": 2.7,
+          "draw_odds": 3.3,
+          "away_odds": 2.05
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Rayo Vallecano",
+          "away": "Malaga",
+          "home_odds": 1.46,
+          "draw_odds": 3.8,
+          "away_odds": 4.7
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Celta Vigo",
+          "away": "Atl. Madrid",
+          "home_odds": 3.7,
+          "draw_odds": 3.3,
+          "away_odds": 1.69
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Alaves",
+          "away": "Elche",
+          "home_odds": 1.58,
+          "draw_odds": 3.5,
+          "away_odds": 4.1
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Getafe",
+          "away": "Levante",
+          "home_odds": 2.0,
+          "draw_odds": 3.1,
+          "away_odds": 2.95
+        },
+        {
+          "date": "2026-12-20",
+          "home": "La Corogne",
+          "away": "Real Madrid",
+          "home_odds": 7.4,
+          "draw_odds": 5.5,
+          "away_odds": 1.19
+        }
+      ]
+    },
+    "Bundesliga": {
+      "league_key": "GER_1_bundesliga",
+      "matches": [
+        {
+          "date": "2026-12-11",
+          "home": "Hambourg",
+          "away": "Schalke 04",
+          "home_odds": 2.05,
+          "draw_odds": 3.4,
+          "away_odds": 43.0
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Cologne",
+          "away": "RB Leipzig",
+          "home_odds": 3.5,
+          "draw_odds": 3.9,
+          "away_odds": 1.77
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Paderborn",
+          "away": "SV Elversberg",
+          "home_odds": 2.15,
+          "draw_odds": 3.7,
+          "away_odds": 2.7
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Stuttgart",
+          "away": "Union Berlin",
+          "home_odds": 1.32,
+          "draw_odds": 5.2,
+          "away_odds": 6.2
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Dortmund",
+          "away": "Augsburg",
+          "home_odds": 1.46,
+          "draw_odds": 4.7,
+          "away_odds": 4.7
+        },
+        {
+          "date": "2026-12-12",
+          "home": "M'Gladbach",
+          "away": "Ein.Francfort",
+          "home_odds": 2.8,
+          "draw_odds": 3.7,
+          "away_odds": 2.05
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Mayence",
+          "away": "Fribourg",
+          "home_odds": 2.25,
+          "draw_odds": 3.3,
+          "away_odds": 2.75
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Hoffenheim",
+          "away": "Bayern Munich",
+          "home_odds": 3.6,
+          "draw_odds": 4.1,
+          "away_odds": 1.7
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Werder Brême",
+          "away": "Leverkusen",
+          "home_odds": 3.5,
+          "draw_odds": 4.0,
+          "away_odds": 1.75
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Leverkusen",
+          "away": "Ein.Francfort",
+          "home_odds": 1.36,
+          "draw_odds": 4.7,
+          "away_odds": 4.7
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Augsburg",
+          "away": "Paderborn",
+          "home_odds": 1.6,
+          "draw_odds": 3.9,
+          "away_odds": 3.6
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Mayence",
+          "away": "Cologne",
+          "home_odds": 1.6,
+          "draw_odds": 3.7,
+          "away_odds": 3.8
+        },
+        {
+          "date": "2026-12-19",
+          "home": "SV Elversberg",
+          "away": "Hambourg",
+          "home_odds": 1.75,
+          "draw_odds": 3.6,
+          "away_odds": 3.3
+        },
+        {
+          "date": "2026-12-19",
+          "home": "RB Leipzig",
+          "away": "Dortmund",
+          "home_odds": 1.85,
+          "draw_odds": 3.8,
+          "away_odds": 2.85
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Fribourg",
+          "away": "Stuttgart",
+          "home_odds": 1.82,
+          "draw_odds": 3.6,
+          "away_odds": 3.0
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Union Berlin",
+          "away": "Hoffenheim",
+          "home_odds": 3.2,
+          "draw_odds": 3.7,
+          "away_odds": 1.72
+        }
+      ]
+    },
+    "Serie A": {
+      "league_key": "ITA_1_serie-a",
+      "matches": [
+        {
+          "date": "2026-12-11",
+          "home": "Udinese",
+          "away": "Frosinone",
+          "home_odds": 2.85,
+          "draw_odds": 3.5,
+          "away_odds": 2.1
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Cagliari",
+          "away": "Venezia FC",
+          "home_odds": 2.75,
+          "draw_odds": 3.0,
+          "away_odds": 2.4
+        },
+        {
+          "date": "2026-12-12",
+          "home": "Lecce",
+          "away": "Sassuolo",
+          "home_odds": 2.5,
+          "draw_odds": 3.3,
+          "away_odds": 2.5
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Lazio Rome",
+          "away": "AS Rome",
+          "home_odds": 3.3,
+          "draw_odds": 3.4,
+          "away_odds": 1.93
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Parme",
+          "away": "Fiorentina",
+          "home_odds": 5.2,
+          "draw_odds": 3.9,
+          "away_odds": 1.51
+        },
+        {
+          "date": "2026-12-13",
+          "home": "Naples",
+          "away": "Milan AC",
+          "home_odds": 2.2,
+          "draw_odds": 3.2,
+          "away_odds": 2.95
+        },
+        {
+          "date": "2026-12-14",
+          "home": "Atalanta",
+          "away": "Genoa",
+          "home_odds": 1.75,
+          "draw_odds": 3.6,
+          "away_odds": 3.8
+        },
+        {
+          "date": "2026-12-14",
+          "home": "Juventus Turin",
+          "away": "AC Monza",
+          "home_odds": 1.34,
+          "draw_odds": 4.5,
+          "away_odds": 6.6
+        },
+        {
+          "date": "2026-12-18",
+          "home": "Frosinone",
+          "away": "Lazio Rome",
+          "home_odds": 2.55,
+          "draw_odds": 3.6,
+          "away_odds": 2.15
+        },
+        {
+          "date": "2026-12-18",
+          "home": "Lecce",
+          "away": "Inter Milan",
+          "home_odds": 7.3,
+          "draw_odds": 5.3,
+          "away_odds": 1.2
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Sassuolo",
+          "away": "Parme",
+          "home_odds": 1.59,
+          "draw_odds": 3.5,
+          "away_odds": 4.0
+        },
+        {
+          "date": "2026-12-19",
+          "home": "Milan AC",
+          "away": "Como 1907",
+          "home_odds": 2.2,
+          "draw_odds": 3.3,
+          "away_odds": 19072.45
+        },
+        {
+          "date": "2026-12-19",
+          "home": "AS Rome",
+          "away": "Juventus Turin",
+          "home_odds": 1.75,
+          "draw_odds": 3.4,
+          "away_odds": 3.4
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Fiorentina",
+          "away": "Bologne",
+          "home_odds": 1.98,
+          "draw_odds": 3.2,
+          "away_odds": 2.9
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Torino",
+          "away": "Cagliari",
+          "home_odds": 1.84,
+          "draw_odds": 3.1,
+          "away_odds": 3.4
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Venezia FC",
+          "away": "AC Monza",
+          "home_odds": 1.98,
+          "draw_odds": 3.3,
+          "away_odds": 2.85
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Genoa",
+          "away": "Udinese",
+          "home_odds": 1.9,
+          "draw_odds": 3.1,
+          "away_odds": 3.2
+        },
+        {
+          "date": "2026-12-20",
+          "home": "Atalanta",
+          "away": "Naples",
+          "home_odds": 2.85,
+          "draw_odds": 3.5,
+          "away_odds": 1.9
+        }
+      ]
+    }
+  }
+}

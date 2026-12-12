@@ -1,0 +1,61 @@
+[
+  {
+    "id": "TEST_HSV",
+    "date": "2026-12-11",
+    "competition": "Bundesliga",
+    "journee": "J13",
+    "heure": "20:30",
+    "domicile": "Hamburger SV",
+    "exterieur": "FC Schalke 04",
+    "cotes_bookmaker": {
+      "home": "2.15",
+      "draw": "3.3",
+      "away": "2.75"
+    },
+    "mes_cotes": {
+      "1": 2.79,
+      "X": 8.05,
+      "2": 2.13
+    },
+    "pronostics": {
+      "1X2": "1",
+      "double_chance": "1X",
+      "over_under_2.5": "Over",
+      "btts": "Oui",
+      "score_exact": [
+        "1-1",
+        "0-0",
+        "1-2"
+      ],
+      "buteurs": [],
+      "combiné_value": "Value",
+      "combiné_safe": "Safe"
+    },
+    "statut": "EN_ATTENTE",
+    "analyse": "Test",
+    "value_bets": [
+      {
+        "type": "1",
+        "home_team": "Hamburger SV",
+        "away_team": "FC Schalke 04",
+        "ma_cote": 2.79,
+        "cote_bookmaker": 2.15,
+        "ecart_pct": 29.8,
+        "confiance": "ELEVEE",
+        "raison": "Ecart 29.8% vs bookmaker"
+      },
+      {
+        "type": "X",
+        "home_team": "Hamburger SV",
+        "away_team": "FC Schalke 04",
+        "ma_cote": 8.05,
+        "cote_bookmaker": 3.3,
+        "ecart_pct": 143.9,
+        "confiance": "ELEVEE",
+        "raison": "Ecart 143.9% vs bookmaker"
+      }
+    ],
+    "predicted_at": "2026-12-09T16:05:59.920616",
+    "prediction_version": "v1.0"
+  }
+]

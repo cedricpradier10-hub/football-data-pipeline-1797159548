@@ -1,0 +1,25 @@
+# Football Data Pipeline - Dependencies
+# Core
+pyyaml>=6.0
+pandas>=2.0
+requests>=2.31
+tqdm>=4.66
+
+# Data enrichment (optional - install with: pip install soccerdata)
+# soccerdata>=1.9.0
+
+# Database (optional)
+# sqlalchemy>=2.0
+# duckdb>=0.9
+
+# Scheduling
+# apscheduler>=3.10
+
+# Testing
+pytest>=7.4
+pytest-cov>=4.1
+
+# Development
+black>=23.0
+ruff>=0.1.0
+mypy>=1.5

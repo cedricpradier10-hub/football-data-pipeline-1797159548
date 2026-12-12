@@ -1,0 +1,16 @@
+[
+  {
+    "value_bets": [
+      {
+        "type": "1",
+        "home_team": "Test Home",
+        "away_team": "Test Away",
+        "ma_cote": 2.73,
+        "cote_bookmaker": 2.15,
+        "ecart_pct": 27.0,
+        "confiance": "ELEVEE",
+        "raison": "Ecart 27.0% vs bookmaker"
+      }
+    ]
+  }
+]

@@ -1,0 +1,165 @@
+# Football Data Pipeline - Source Configuration
+# All free sources for 2026/27 season + historical
+
+open_matchday:
+  enabled: true
+  repo_url: "https://github.com/oladeeayo/open-matchday.git"
+  local_path: "data/raw/open-matchday"
+  branch: "master"
+  leagues_count: 75
+  season: "2026-2027"
+  files:
+    - "results_2627.csv"
+    - "fixtures_2627.csv"
+    - "goals_2627.csv"
+  update_frequency: "daily"
+  license: "MIT"
+
+football_data_co_uk:
+  enabled: true
+  base_url: "https://www.football-data.co.uk"
+  download_url: "https://www.football-data.co.uk/downloadm.php"
+  leagues:
+    main:
+      - "E0"  # England Premier League
+      - "E1"  # England Championship
+      - "E2"  # England League One
+      - "E3"  # England League Two
+      - "SC0" # Scotland Premiership
+      - "D1"  # Germany Bundesliga
+      - "D2"  # Germany 2. Bundesliga
+      - "I1"  # Italy Serie A
+      - "I2"  # Italy Serie B
+      - "SP1" # Spain La Liga
+      - "SP2" # Spain Segunda
+      - "F1"  # France Ligue 1
+      - "F2"  # France Ligue 2
+      - "N1"  # Netherlands Eredivisie
+      - "B1"  # Belgium Pro League
+      - "P1"  # Portugal Primeira Liga
+      - "T1"  # Turkey Super Lig
+      - "G1"  # Greece Super League
+    extra:
+      - "ARG" # Argentina
+      - "AUT" # Austria
+      - "BRA" # Brazil
+      - "CHN" # China
+      - "DEN" # Denmark
+      - "FIN" # Finland
+      - "IRL" # Ireland
+      - "JPN" # Japan
+      - "MEX" # Mexico
+      - "NOR" # Norway
+      - "POL" # Poland
+      - "ROU" # Romania
+      - "RUS" # Russia
+      - "SWE" # Sweden
+      - "SWZ" # Switzerland
+      - "USA" # USA MLS
+  seasons: "1993-2027"
+  format: "csv"
+  includes_odds: true
+  odds_bookmakers: ["Pinnacle", "Bet365", "William Hill", "Betfair"]
+  update_frequency: "daily"
+  license: "Free for personal use"
+
+football_charts_mcp:
+  enabled: true
+  server_url: "https://mcp.football-charts.com/mcp"
+  api_base: "https://www.football-charts.com/api"
+  free_tier:
+    requests_per_day: 25
+    requires_key: false
+  paid_tier:
+    requests_per_day: 200
+    requires_key: true
+  academic_access: true
+  leagues_count: 98
+  seasons: "2023-2026"
+  features:
+    - "match_results"
+    - "goal_timing"
+    - "first_goal_time"
+    - "all_goal_times"
+  update_frequency: "daily"
+  license: "CC BY 4.0"
+
+soccerdata:
+  enabled: true
+  package: "soccerdata"
+  version: "latest"
+  sources:
+    - "FBref"
+    - "Understat"
+    - "ClubElo"
+    - "Transfermarkt"
+    - "WhoScored"
+  features:
+    - "xG"
+    - "xGA"
+    - "shots"
+    - "shots_on_target"
+    - "passes"
+    - "interceptions"
+    - "tackles"
+    - "elo_rating"
+    - "market_value"
+  update_frequency: "on_demand"
+  license: "MIT"
+
+output_schema:
+  matches:
+    - match_id
+    - source
+    - league
+    - country
+    - season
+    - date
+    - home_team
+    - away_team
+    - home_score
+    - away_score
+    - ht_home_score
+    - ht_away_score
+    - result
+    - attendance
+    - referee
+    - stadium
+    - xG_home
+    - xG_away
+    - shots_home
+    - shots_away
+    - shots_on_target_home
+    - shots_on_target_away
+    - corners_home
+    - corners_away
+    - cards_yellow_home
+    - cards_yellow_away
+    - cards_red_home
+    - cards_red_away
+    - elo_home_pre
+    - elo_away_pre
+    - market_value_home
+    - market_value_away
+    - odds_home
+    - odds_draw
+    - odds_away
+    - goal_times
+    - first_goal_time
+    - created_at
+    - updated_at
+  teams:
+    - team_id
+    - name
+    - country
+    - league
+    - elo_current
+    - market_value
+    - created_at
+  leagues:
+    - league_id
+    - name
+    - country
+    - tier
+    - season
+    - source

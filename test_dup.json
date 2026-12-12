@@ -1,0 +1,38 @@
+[
+  {
+    "id": "TEST_123",
+    "value_bets": [
+      {
+        "type": "1",
+        "home_team": "Home",
+        "away_team": "Away",
+        "ma_cote": 2.0,
+        "cote_bookmaker": 1.5,
+        "ecart_pct": 33.3,
+        "confiance": "ELEVEE",
+        "raison": "Test"
+      }
+    ],
+    "statut": "EN_ATTENTE",
+    "predicted_at": "2026-12-09T14:39:01.998750",
+    "prediction_version": "v1.0"
+  },
+  {
+    "id": "TEST_123",
+    "value_bets": [
+      {
+        "type": "X",
+        "home_team": "Home",
+        "away_team": "Away",
+        "ma_cote": 3.0,
+        "cote_bookmaker": 2.5,
+        "ecart_pct": 20.0,
+        "confiance": "MOYENNE",
+        "raison": "Test 2"
+      }
+    ],
+    "statut": "ANALYZED",
+    "predicted_at": "2026-12-09T12:00:00",
+    "prediction_version": "v1.0"
+  }
+]
