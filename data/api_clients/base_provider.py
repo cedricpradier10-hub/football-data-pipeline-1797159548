@@ -50,6 +50,7 @@ class ProviderConfig:
     headers: Dict[str, str] = field(default_factory=dict)
     enabled: bool = True
     priority: int = 1                # higher = preferred
+    use_selenium: bool = False       # enable Selenium for web scraping
 
     def __post_init__(self):
         if not self.headers:

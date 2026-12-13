@@ -305,20 +305,50 @@ class CloudflareBypassMixin:
         return None
 
     def _is_cloudflare_challenge(self, content: str) -> bool:
-        """Detect Cloudflare challenge pages."""
-        cf_indicators = [
-            "challenge",
-            "cf-browser-verification",
-            "cf-challenge",
-            "checking your browser",
-            "please wait",
-            "ray id",
-            "cf-mitigated",
-            "attention required",
-            "ddos protection",
-        ]
+        """Detect Cloudflare challenge pages.
+
+        More accurate detection - only flag as challenge if:
+        1. Page is minimal (challenge pages are typically small)
+        2. Contains explicit challenge indicators
+        3. Does NOT contain expected content selectors
+        """
         content_lower = content.lower()
-        return any(indicator in content_lower for indicator in cf_indicators)
+
+        # If page is substantial (> 50KB), it's likely loaded content, not a challenge
+        if len(content) > 50000:
+            return False
+
+        # Explicit challenge page indicators (more specific)
+        strong_indicators = [
+            "cf-browser-verification",
+            "cf-challenge-running",
+            "challenge-platform",
+            "turnstile",
+            "just a moment",
+            "checking your browser before accessing",
+            "ddos protection by cloudflare",
+        ]
+
+        # Weak indicators that might appear in normal pages
+        weak_indicators = [
+            "challenge",
+            "ray id",
+            "cf-ray",
+            "cloudflare",
+        ]
+
+        # Check strong indicators first
+        for indicator in strong_indicators:
+            if indicator in content_lower:
+                return True
+
+        # For weak indicators, only flag if page is very small (likely challenge page)
+        if len(content) < 10000:
+            for indicator in weak_indicators:
+                if indicator in content_lower:
+                    return True
+
+        return False
 
     def _fetch_with_selenium(self, url: str, wait_for: Optional[str] = None) -> Optional[str]:
         """Fetch using Selenium with enhanced anti-detection."""

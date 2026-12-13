@@ -642,7 +642,25 @@ class UnibetClient(CloudflareBypassMixin, BaseScraper):
         away_team: Optional[str] = None,
         league_id: Optional[str] = None
     ) -> List[Dict]:
-        """Get odds from Unibet using modern Angular selectors."""
+        """Get odds from Unibet using modern Angular selectors.
+
+        Odds structure in HTML:
+        <table class="psel-market psel-market--row-col">
+          <tbody>
+            <tr>
+              <td class="psel-market__outcome">
+                <psel-outcome>
+                  <button ... class="psel-outcome psel-outcome--rating">
+                    <span class="psel-outcome__label">Home Team</span>
+                    <span class="psel-outcome__data">2,00</span>
+                  </button>
+                </psel-outcome>
+              </td>
+              ...
+            </tr>
+          </tbody>
+        </table>
+        """
         if not home_team or not away_team:
             return []
 
@@ -665,33 +683,59 @@ class UnibetClient(CloudflareBypassMixin, BaseScraper):
                 h_name = opponent_elems[0].get_text(strip=True).lower()
                 a_name = opponent_elems[1].get_text(strip=True).lower()
 
-                # Match teams (fuzzy match)
-                if home_team.lower() not in h_name or away_team.lower() not in a_name:
+                # Match teams (fuzzy match) - handle encoding differences
+                def normalize_name(name: str) -> str:
+                    import unicodedata
+                    # Remove accents and special chars
+                    normalized = unicodedata.normalize('NFD', name.lower())
+                    normalized = ''.join(c for c in normalized if unicodedata.category(c) != 'Mn')
+                    # Remove non-alphanumeric except spaces
+                    normalized = ''.join(c for c in normalized if c.isalnum() or c.isspace())
+                    return normalized.strip()
+
+                h_norm = normalize_name(h_name)
+                a_norm = normalize_name(a_name)
+                home_norm = normalize_name(home_team)
+                away_norm = normalize_name(away_team)
+
+                if home_norm not in h_norm or away_norm not in a_norm:
                     continue
 
-                # Extract odds from market buttons
+                # Extract odds from market table
                 match_odds = {"provider": "unibet", "fixture_id": fixture_id}
 
-                # Find odds in the market buttons
-                for market_btn in match_elem.select("[data-odd]"):
-                    odd_value = market_btn.get("data-odd")
-                    odd_label = market_btn.get("data-odd-label", "").lower()
+                # Find market table
+                market_table = match_elem.select_one(".psel-market.psel-market--row-col")
+                if not market_table:
+                    continue
 
-                    if not odd_value:
-                        continue
-
+                # Extract odds from outcome buttons
+                for outcome_btn in market_table.select(".psel-outcome.psel-outcome--rating"):
                     try:
-                        odd_val = float(odd_value.replace(",", "."))
-                    except ValueError:
-                        continue
+                        label_elem = outcome_btn.select_one(".psel-outcome__label")
+                        value_elem = outcome_btn.select_one(".psel-outcome__data")
 
-                    # Map label to market type
-                    if "1" in odd_label or "victoire" in odd_label or "home" in odd_label:
-                        match_odds["home_odds"] = float(odd_value.replace(",", "."))
-                    elif "x" in odd_label or "nul" in odd_label or "draw" in odd_label:
-                        match_odds["draw_odds"] = float(odd_value.replace(",", "."))
-                    elif "2" in odd_label or "away" in odd_label:
-                        match_odds["away_odds"] = float(odd_value.replace(",", "."))
+                        if not label_elem or not value_elem:
+                            continue
+
+                        label = label_elem.get_text(strip=True).lower()
+                        value = value_elem.get_text(strip=True).replace(",", ".")
+
+                        try:
+                            odd_val = float(value)
+                        except ValueError:
+                            continue
+
+                        # Map label to market type
+                        if any(kw in label for kw in ["1", "home", "victoire", h_name]):
+                            match_odds["home_odds"] = odd_val
+                        elif any(kw in label for kw in ["x", "n", "nul", "draw"]):
+                            match_odds["draw_odds"] = odd_val
+                        elif any(kw in label for kw in ["2", "away", a_name]):
+                            match_odds["away_odds"] = odd_val
+                    except Exception as e:
+                        self.logger.debug(f"Unibet odds button parse error: {e}")
+                        continue
 
                 if any(k in match_odds for k in ["home_odds", "draw_odds", "away_odds"]):
                     odds.append(match_odds)

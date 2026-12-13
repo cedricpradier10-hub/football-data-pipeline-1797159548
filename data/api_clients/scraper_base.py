@@ -43,55 +43,55 @@ class BaseScraper(BaseProvider):
                 options.add_argument("--disable-blink-features=AutomationControlled")
                 options.add_argument(f"--user-agent={self.config.headers.get('User-Agent', 'Mozilla/5.0')}")
 
-                # Chrome 158 actuelle du système
+                # Try explicit version 158 for Chrome 158.x (current system version)
+                # undetected-chromedriver 3.5.5 bundles ChromeDriver 159, need explicit version_main=158
                 self._driver = uc.Chrome(options=options, version_main=158)
                 self._driver.set_page_load_timeout(self.config.timeout)
-                self.logger.info(f"Selenium driver initialized for {self.config.name}")
+                self.logger.info(f"Selenium driver initialized with version_main=158 for {self.config.name}")
             except ImportError:
                 self.logger.warning("undetected-chromedriver not installed, falling back to requests")
                 self._use_selenium = False
             except Exception as e:
-                # Check if it's a Chrome version mismatch
-                if "version" in str(e).lower() and "chrome" in str(e).lower():
-                    self.logger.warning(f"Chrome version mismatch, falling back to requests: {e}")
+                error_str = str(e).lower()
+                if "version" in error_str and "chrome" in error_str:
+                    self.logger.warning(f"Chrome version 158 failed, trying auto-detect: {e}")
+                    try:
+                        import undetected_chromedriver as uc
+                        options = uc.ChromeOptions()
+                        options.add_argument("--headless=new")
+                        options.add_argument("--no-sandbox")
+                        options.add_argument("--disable-dev-shm-usage")
+                        options.add_argument("--disable-gpu")
+                        options.add_argument("--window-size=1920,1080")
+                        options.add_argument("--disable-blink-features=AutomationControlled")
+                        options.add_argument(f"--user-agent={self.config.headers.get('User-Agent', 'Mozilla/5.0')}")
+                        # Fallback to auto-detect
+                        self._driver = uc.Chrome(options=options, version_main=None)
+                        self._driver.set_page_load_timeout(self.config.timeout)
+                        self.logger.info(f"Selenium driver initialized with auto-detect for {self.config.name}")
+                    except Exception as e2:
+                        self.logger.warning(f"Auto-detect also failed, falling back to requests: {e2}")
+                        self._use_selenium = False
                 else:
                     self.logger.error(f"Failed to init Selenium: {e}")
-                self._use_selenium = False
+                    self._use_selenium = False
                 self._driver = None
         return self._driver
 
     def _fetch_page(self, url: str, wait_for: Optional[str] = None) -> Optional[str]:
         """Fetch page content using requests or Selenium."""
-        # Try requests first
-        try:
-            self._rate_limit()
-            response = self._session.get(url, timeout=self.config.timeout)
-            self._request_count += 1
-
-            if response.status_code == 200:
-                return response.text
-            elif response.status_code == 429:
-                self._status = ProviderStatus.RATE_LIMITED
-            elif response.status_code in (401, 403):
-                self._status = ProviderStatus.AUTH_ERROR
-        except Exception as e:
-            self.logger.debug(f"Requests failed for {url}: {e}")
-
-        # Fallback to Selenium if enabled
-        if self._use_selenium:
+        # If wait_for is specified, use Selenium directly (page needs JS rendering)
+        if wait_for and self._use_selenium:
             driver = self._get_selenium_driver()
             if driver:
                 try:
                     driver.get(url)
-                    if wait_for:
-                        from selenium.webdriver.support.ui import WebDriverWait
-                        from selenium.webdriver.support import expected_conditions as EC
-                        from selenium.webdriver.common.by import By
-                        WebDriverWait(driver, 10).until(
-                            EC.presence_of_element_located((By.CSS_SELECTOR, wait_for))
-                        )
-                    else:
-                        time.sleep(random.uniform(2, 4))
+                    from selenium.webdriver.support.ui import WebDriverWait
+                    from selenium.webdriver.support import expected_conditions as EC
+                    from selenium.webdriver.common.by import By
+                    WebDriverWait(driver, 15).until(
+                        EC.presence_of_element_located((By.CSS_SELECTOR, wait_for))
+                    )
 
                     # Check for Cloudflare challenge
                     if "challenge" in driver.page_source.lower() or "cf-browser-verification" in driver.page_source:
@@ -102,7 +102,63 @@ class BaseScraper(BaseProvider):
                 except Exception as e:
                     self.logger.error(f"Selenium error for {url}: {e}")
 
+        # Try requests first (for simple pages or when wait_for not specified)
+        try:
+            self._rate_limit()
+            response = self._session.get(url, timeout=self.config.timeout)
+            self._request_count += 1
+
+            if response.status_code == 200:
+                # If wait_for was specified but Selenium unavailable, check if content has expected elements
+                if wait_for:
+                    from bs4 import BeautifulSoup
+                    soup = BeautifulSoup(response.text, 'html.parser')
+                    if not soup.select(wait_for):
+                        self.logger.warning(f"wait_for selector '{wait_for}' not found in requests response, trying Selenium")
+                        if self._use_selenium:
+                            return self._fetch_page_with_selenium(url, wait_for)
+                return response.text
+            elif response.status_code == 429:
+                self._status = ProviderStatus.RATE_LIMITED
+            elif response.status_code in (401, 403):
+                self._status = ProviderStatus.AUTH_ERROR
+        except Exception as e:
+            self.logger.debug(f"Requests failed for {url}: {e}")
+
+        # Fallback to Selenium if enabled
+        if self._use_selenium:
+            return self._fetch_page_with_selenium(url, wait_for)
+
         return None
+
+    def _fetch_page_with_selenium(self, url: str, wait_for: Optional[str] = None) -> Optional[str]:
+        """Fetch page using Selenium."""
+        if not self._use_selenium:
+            return None
+        driver = self._get_selenium_driver()
+        if not driver:
+            return None
+        try:
+            driver.get(url)
+            if wait_for:
+                from selenium.webdriver.support.ui import WebDriverWait
+                from selenium.webdriver.support import expected_conditions as EC
+                from selenium.webdriver.common.by import By
+                WebDriverWait(driver, 15).until(
+                    EC.presence_of_element_located((By.CSS_SELECTOR, wait_for))
+                )
+            else:
+                time.sleep(random.uniform(2, 4))
+
+            # Check for Cloudflare challenge
+            if "challenge" in driver.page_source.lower() or "cf-browser-verification" in driver.page_source:
+                self.logger.warning(f"Cloudflare challenge detected on {url}")
+                time.sleep(5)  # Wait for challenge to resolve
+
+            return driver.page_source
+        except Exception as e:
+            self.logger.error(f"Selenium error for {url}: {e}")
+            return None
 
     def _fetch_json(self, url: str) -> Optional[Dict]:
         """Fetch JSON endpoint."""
@@ -174,35 +230,53 @@ class FlashScoreScraper(BaseScraper):
         return all_matches
 
     def _parse_fixtures(self, soup: BeautifulSoup, league: str) -> List[Dict]:
-        """Parse fixtures from FlashScore page."""
+        """Parse fixtures from FlashScore page (updated for current HTML structure)."""
         matches = []
         # FlashScore structure: .event__match elements
         for match_elem in soup.select(".event__match"):
             try:
-                home = match_elem.select_one(".event__participant--home")
-                away = match_elem.select_one(".event__participant--away")
-                time_elem = match_elem.select_one(".event__time")
-                score_elem = match_elem.select_one(".event__scores")
+                # Home team: .event__homeParticipant .wcl-name_jjfMf
+                home_elem = match_elem.select_one(".event__homeParticipant .wcl-name_jjfMf")
+                # Away team: .event__awayParticipant .wcl-name_jjfMf
+                away_elem = match_elem.select_one(".event__awayParticipant .wcl-name_jjfMf")
 
-                if not home or not away:
+                # Time/Stage: .event__stageTime .wcl-stageContent_fuKCx
+                time_elem = match_elem.select_one(".event__stageTime .wcl-stageContent_fuKCx")
+
+                # Scores: .event__score.event__score--home and .event__score.event__score--away
+                home_score_elem = match_elem.select_one(".event__score.event__score--home")
+                away_score_elem = match_elem.select_one(".event__score.event__score--away")
+
+                if not home_elem or not away_elem:
+                    # Fallback to old selectors
+                    home_elem = match_elem.select_one(".event__participant--home")
+                    away_elem = match_elem.select_one(".event__participant--away")
+                    time_elem = time_elem or match_elem.select_one(".event__time")
+
+                if not home_elem or not away_elem:
                     continue
 
+                home_team = home_elem.get_text(strip=True)
+                away_team = away_elem.get_text(strip=True)
+
                 match = {
-                    "id": f"flashscore_{league}_{home.get_text(strip=True)}_{away.get_text(strip=True)}",
-                    "home_team": home.get_text(strip=True),
-                    "away_team": away.get_text(strip=True),
+                    "id": f"flashscore_{league}_{home_team}_{away_team}",
+                    "home_team": home_team,
+                    "away_team": away_team,
                     "date": date.today().strftime("%Y-%m-%d"),
                     "time": time_elem.get_text(strip=True) if time_elem else None,
                     "league": league,
-                    "status": "finished" if score_elem else "scheduled",
+                    "status": "finished" if (home_score_elem and away_score_elem) else "scheduled",
                     "source": "flashscore",
                 }
 
-                if score_elem:
-                    scores = score_elem.get_text(strip=True).split(":")
-                    if len(scores) == 2:
-                        match["home_score"] = int(scores[0])
-                        match["away_score"] = int(scores[1])
+                if home_score_elem and away_score_elem:
+                    try:
+                        match["home_score"] = int(home_score_elem.get_text(strip=True))
+                        match["away_score"] = int(away_score_elem.get_text(strip=True))
+                        match["status"] = "finished"
+                    except ValueError:
+                        pass
 
                 matches.append(match)
 
