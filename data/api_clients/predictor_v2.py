@@ -318,6 +318,16 @@ class PredictorV2:
             'analyse': f'{home_team} vs {away_team} en {competition_type} le {date_str}. xG domicile: {xg_home:.2f}, xG extérieur: {xg_away:.2f}.',
             'value_bets': value_bets,
             'providers_used': list(self.unified.providers.keys()),
+            # Data for XG model calibration
+            'xg_home': round(xg_home, 2),
+            'xg_away': round(xg_away, 2),
+            'home_position': home_pos,
+            'away_position': away_pos,
+            'lambda_home': round(lambda_home, 3),
+            'lambda_away': round(lambda_away, 3),
+            'temperature_c': weather.get('temperature_c'),
+            'competition_type': competition_type,
+            'h2h_matches': h2h_matches[:5] if h2h_matches else [],  # Store first 5 for calibration
         }
 
     def _guess_league_key(self, match: UnifiedMatch) -> str:

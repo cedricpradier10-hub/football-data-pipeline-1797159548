@@ -25,7 +25,9 @@ class BaseScraper(BaseProvider):
         super().__init__(config)
         self.logger = logging.getLogger(f"scraper.{config.name}")
         self._driver = None
-        self._use_selenium = config.provider_type == ProviderType.WEB_SCRAPER
+        # Disable Selenium by default due to Chrome version issues
+        # Enable only if explicitly requested via config
+        self._use_selenium = getattr(config, 'use_selenium', False)
 
     def _get_selenium_driver(self):
         """Get or create Selenium WebDriver with undetected-chromedriver."""
@@ -41,15 +43,21 @@ class BaseScraper(BaseProvider):
                 options.add_argument("--disable-blink-features=AutomationControlled")
                 options.add_argument(f"--user-agent={self.config.headers.get('User-Agent', 'Mozilla/5.0')}")
 
-                self._driver = uc.Chrome(options=options, version_main=120)
+                # Chrome 158 actuelle du système
+                self._driver = uc.Chrome(options=options, version_main=158)
                 self._driver.set_page_load_timeout(self.config.timeout)
                 self.logger.info(f"Selenium driver initialized for {self.config.name}")
             except ImportError:
                 self.logger.warning("undetected-chromedriver not installed, falling back to requests")
                 self._use_selenium = False
             except Exception as e:
-                self.logger.error(f"Failed to init Selenium: {e}")
+                # Check if it's a Chrome version mismatch
+                if "version" in str(e).lower() and "chrome" in str(e).lower():
+                    self.logger.warning(f"Chrome version mismatch, falling back to requests: {e}")
+                else:
+                    self.logger.error(f"Failed to init Selenium: {e}")
                 self._use_selenium = False
+                self._driver = None
         return self._driver
 
     def _fetch_page(self, url: str, wait_for: Optional[str] = None) -> Optional[str]:

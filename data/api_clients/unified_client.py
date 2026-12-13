@@ -92,6 +92,14 @@ class UnifiedClient:
             "the_odds_api": "soccer_epl",
             "flashscore": "england/premier-league",
             "sofascore": 17,
+            "betclic": "angl-premier-league-c3",
+            "winamax": 2,
+            "unibet": "premier-league",
+            "pinnacle": 2,
+            "betfair_exchange": 1,
+            "oddsportal": "england/premier-league",
+            "oddschecker": "football/english/premier-league",
+            "smarket": "1.1",
         },
         "la_liga": {
             "sportmonks": 564,
@@ -99,6 +107,14 @@ class UnifiedClient:
             "the_odds_api": "soccer_spain_la_liga",
             "flashscore": "spain/laliga",
             "sofascore": 8,
+            "betclic": "espagne-laliga-c7",
+            "winamax": 3,
+            "unibet": "la-liga",
+            "pinnacle": 3,
+            "betfair_exchange": 2,
+            "oddsportal": "spain/la-liga",
+            "oddschecker": "football/spain/la-liga",
+            "smarket": "1.2",
         },
         "bundesliga": {
             "sportmonks": 82,
@@ -106,6 +122,14 @@ class UnifiedClient:
             "the_odds_api": "soccer_germany_bundesliga",
             "flashscore": "germany/bundesliga",
             "sofascore": 35,
+            "betclic": "allemagne-bundesliga-c5",
+            "winamax": 4,
+            "unibet": "bundesliga",
+            "pinnacle": 4,
+            "betfair_exchange": 3,
+            "oddsportal": "germany/bundesliga",
+            "oddschecker": "football/germany/bundesliga",
+            "smarket": "1.3",
         },
         "serie_a": {
             "sportmonks": 384,
@@ -113,6 +137,14 @@ class UnifiedClient:
             "the_odds_api": "soccer_italy_serie_a",
             "flashscore": "italy/serie-a",
             "sofascore": 23,
+            "betclic": "italie-serie-a-c6",
+            "winamax": 5,
+            "unibet": "serie-a",
+            "pinnacle": 5,
+            "betfair_exchange": 4,
+            "oddsportal": "italy/serie-a",
+            "oddschecker": "football/italy/serie-a",
+            "smarket": "1.4",
         },
         "ligue_1": {
             "sportmonks": 301,
@@ -120,6 +152,15 @@ class UnifiedClient:
             "the_odds_api": "soccer_france_ligue_one",
             "flashscore": "france/ligue-1",
             "sofascore": 34,
+            "pmu": "ligue-1",
+            "betclic": "ligue-1-mcdonald-s-c4",
+            "winamax": 6,
+            "unibet": "ligue-1",
+            "pinnacle": 6,
+            "betfair_exchange": 5,
+            "oddsportal": "france/ligue-1",
+            "oddschecker": "football/france/ligue-1",
+            "smarket": "1.5",
         },
         "eredivisie": {
             "sportmonks": 203,
@@ -127,6 +168,13 @@ class UnifiedClient:
             "the_odds_api": "soccer_netherlands_eredivisie",
             "flashscore": "netherlands/eredivisie",
             "sofascore": 37,
+            "winamax": 7,
+            "unibet": "eredivisie",
+            "pinnacle": 7,
+            "betfair_exchange": 6,
+            "oddsportal": "netherlands/eredivisie",
+            "oddschecker": "football/netherlands/eredivisie",
+            "smarket": "1.6",
         },
         "primeira_liga": {
             "sportmonks": 462,
@@ -134,6 +182,13 @@ class UnifiedClient:
             "the_odds_api": "soccer_portugal_primeira_liga",
             "flashscore": "portugal/primeira-liga",
             "sofascore": 42,
+            "winamax": 8,
+            "unibet": "primeira-liga",
+            "pinnacle": 8,
+            "betfair_exchange": 7,
+            "oddsportal": "portugal/primeira-liga",
+            "oddschecker": "football/portugal/primeira-liga",
+            "smarket": "1.7",
         },
         "championship": {
             "sportmonks": 488,
@@ -141,6 +196,13 @@ class UnifiedClient:
             "the_odds_api": "soccer_efl_champ",
             "flashscore": "england/championship",
             "sofascore": 18,
+            "winamax": 9,
+            "unibet": "championship",
+            "pinnacle": 9,
+            "betfair_exchange": 8,
+            "oddsportal": "england/championship",
+            "oddschecker": "football/english/championship",
+            "smarket": "1.8",
         },
     }
 
@@ -156,12 +218,12 @@ class UnifiedClient:
 
         # Default provider priority for each data type
         self.provider_priority = default_provider_priority or {
-            "fixtures": ["sportmonks", "football_data_org", "the_odds_api", "flashscore", "sofascore"],
-            "odds": ["the_odds_api", "pinnacle", "betfair_exchange", "sportmonks", "oddsportal", "flashscore"],
-            "standings": ["sportmonks", "football_data_org", "sofascore", "flashscore"],
-            "team_stats": ["sportmonks", "sofascore"],
-            "h2h": ["sportmonks", "flashscore", "sofascore"],
-            "livescores": ["flashscore", "sofascore", "sportmonks"],
+            "fixtures": ["sportmonks", "football_data_org", "the_odds_api", "flashscore", "sofascore", "betclic", "winamax", "unibet"],
+            "odds": ["the_odds_api", "pinnacle", "betfair_exchange", "pmu", "betclic", "winamax", "unibet", "oddsportal", "oddschecker", "smarket", "sportmonks", "flashscore"],
+            "standings": ["sportmonks", "football_data_org", "sofascore", "flashscore", "winamax", "unibet"],
+            "team_stats": ["sportmonks", "sofascore", "winamax"],
+            "h2h": ["sportmonks", "flashscore", "sofascore", "winamax", "unibet"],
+            "livescores": ["flashscore", "sofascore", "sportmonks", "winamax", "unibet"],
         }
 
         # Register provided providers
@@ -172,6 +234,126 @@ class UnifiedClient:
         # Setup logging
         self.logger = logging.getLogger("unified_client")
         self.logger.setLevel(logging.INFO)
+
+        # Auto-register SofaScoreProvider (no API key needed - public API)
+        # Only if Selenium is available
+        try:
+            from .sofascore_provider import SofaScoreProvider
+            sofascore_config = ProviderConfig(
+                name="sofascore",
+                provider_type=ProviderType.REST_API,
+                base_url="https://api.sofascore.com/api/v1/",
+                rate_limit=2.0,  # 120/min - generous public API
+                priority=7
+            )
+            provider = SofaScoreProvider(sofascore_config)
+            self.register_provider(provider)
+        except Exception as e:
+            self.logger.warning(f"Could not register SofaScoreProvider: {e}")
+
+        # Auto-register BetclicClient (no API key needed - public scraper)
+        try:
+            from .bookmakers import BetclicClient
+            betclic_config = ProviderConfig(
+                name="betclic",
+                provider_type=ProviderType.WEB_SCRAPER,
+                base_url="https://www.betclic.fr",
+                rate_limit=0.5,  # Conservative rate limit for scraping
+                priority=5
+            )
+            self.register_provider(BetclicClient(betclic_config))
+        except Exception as e:
+            self.logger.warning(f"Could not register BetclicClient: {e}")
+
+        # Auto-register WinamaxClient (no API key needed - public API)
+        try:
+            from .bookmakers import WinamaxClient
+            winamax_config = ProviderConfig(
+                name="winamax",
+                provider_type=ProviderType.REST_API,
+                base_url="https://api.winamax.fr",
+                rate_limit=2.0,
+                priority=4
+            )
+            self.register_provider(WinamaxClient(winamax_config))
+        except Exception as e:
+            self.logger.warning(f"Could not register WinamaxClient: {e}")
+
+        # Auto-register UnibetClient (no API key needed - public scraper)
+        try:
+            from .bookmakers import UnibetClient
+            unibet_config = ProviderConfig(
+                name="unibet",
+                provider_type=ProviderType.WEB_SCRAPER,
+                base_url="https://www.unibet.fr",
+                rate_limit=0.5,
+                priority=4
+            )
+            self.register_provider(UnibetClient(unibet_config))
+        except Exception as e:
+            self.logger.warning(f"Could not register UnibetClient: {e}")
+
+        # Auto-register PinnacleClient (API requires institutional key)
+        try:
+            from .bookmakers import PinnacleClient
+            pinnacle_config = ProviderConfig(
+                name="pinnacle",
+                provider_type=ProviderType.EXCHANGE,
+                base_url="https://api.pinnacle.com",
+                rate_limit=1.0,
+                priority=3
+            )
+            self.register_provider(PinnacleClient(pinnacle_config))
+        except Exception as e:
+            self.logger.warning(f"Could not register PinnacleClient: {e}")
+
+        # Auto-register BetfairExchangeClient (API requires app key + login)
+        try:
+            from .aggregators import BetfairExchangeClient
+            betfair_config = ProviderConfig(
+                name="betfair_exchange",
+                provider_type=ProviderType.EXCHANGE,
+                base_url="https://api.betfair.com/exchange/betting/json-rpc/v1",
+                rate_limit=2.0,
+                priority=3
+            )
+            self.register_provider(BetfairExchangeClient(betfair_config))
+        except Exception as e:
+            self.logger.warning(f"Could not register BetfairExchangeClient: {e}")
+        self.register_provider(BetfairExchangeClient(betfair_config))
+
+        # Auto-register OddsPortalScraper (requires Selenium)
+        from .aggregators import OddsPortalScraper
+        oddsportal_config = ProviderConfig(
+            name="oddsportal",
+            provider_type=ProviderType.WEB_SCRAPER,
+            base_url="https://www.oddsportal.com",
+            rate_limit=1.0,
+            priority=2
+        )
+        self.register_provider(OddsPortalScraper(oddsportal_config))
+
+        # Auto-register OddsCheckerScraper (requires Selenium)
+        from .aggregators import OddsCheckerScraper
+        oddschecker_config = ProviderConfig(
+            name="oddschecker",
+            provider_type=ProviderType.WEB_SCRAPER,
+            base_url="https://www.oddschecker.com",
+            rate_limit=1.0,
+            priority=2
+        )
+        self.register_provider(OddsCheckerScraper(oddschecker_config))
+
+        # Auto-register SmarketClient (API REST)
+        from .aggregators import SmarketClient
+        smarket_config = ProviderConfig(
+            name="smarket",
+            provider_type=ProviderType.EXCHANGE,
+            base_url="https://api.smarkets.com/v3",
+            rate_limit=5.0,
+            priority=1
+        )
+        self.register_provider(SmarketClient(smarket_config))
 
     def register_provider(self, provider: BaseProvider):
         """Register a provider."""

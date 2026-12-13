@@ -29,13 +29,18 @@ from .scraper_base import (
     BeSoccerScraper,
     MatchEnDirectScraper,
 )
+from .sofascore_provider import SofaScoreProvider
 from .bookmakers import (
     BetclicClient,
     WinamaxClient,
     Bet365Client,
     UnibetClient,
     PinnacleClient,
+    PMUClient,
 )
+
+from .predictor_v2 import PredictorV2
+
 from .aggregators import (
     OddsPortalScraper,
     OddsCheckerScraper,
@@ -66,12 +71,15 @@ __all__ = [
     "FlashScoreScraper",
     "BeSoccerScraper",
     "MatchEnDirectScraper",
+    # Providers
+    "SofaScoreProvider",
     # Bookmakers
     "BetclicClient",
     "WinamaxClient",
     "Bet365Client",
     "UnibetClient",
     "PinnacleClient",
+    "PMUClient",
     # Aggregators
     "OddsPortalScraper",
     "OddsCheckerScraper",
