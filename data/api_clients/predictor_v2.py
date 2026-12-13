@@ -105,13 +105,18 @@ class PredictorV2:
                            home_pos: int, away_pos: int,
                            weather: Dict, competition_type: str,
                            h2h_matches: List[Dict]) -> Tuple[float, float]:
-        """Calcule les lambdas Poisson avec facteurs contextuels."""
-        home_adv = 1.15
+        """Calcule les lambdas Poisson avec facteurs contextuels (calibrés)."""
+        # Paramètres calibrés via grid search sur données historiques
+        home_adv = 1.10
+        pos_weight = 0.01
+        form_weight = 0.15
+        weather_weight = 0.02
+        cup_weight = 0.05
 
         pos_factor = 1.0
         if home_pos and away_pos:
             pos_diff = away_pos - home_pos
-            pos_factor = 1.0 + (pos_diff * 0.02)
+            pos_factor = 1.0 + (pos_diff * pos_weight)
 
         form_factor = 1.0
         if h2h_matches:
@@ -121,22 +126,22 @@ class PredictorV2:
                                 m['home_score'] > m['away_score'])
             h2h_total = len(h2h_matches)
             if h2h_total > 0:
-                form_factor = 1.0 + ((home_h2h_wins / h2h_total - 0.5) * 0.3)
+                form_factor = 1.0 + ((home_h2h_wins / h2h_total - 0.5) * form_weight)
 
         weather_factor = 1.0
         temp = weather.get('temperature_c', 15)
         if temp is not None:
             if temp > 25:
-                weather_factor = 0.95
+                weather_factor = 1.0 - weather_weight
             elif temp < 5:
-                weather_factor = 1.05
+                weather_factor = 1.0 + weather_weight
 
         cup_factor = 1.0
         cup_keywords = ['cup', 'coupe', 'pokal', 'coppa', 'copa', 'beker', 'taca']
         if any(kw in competition_type.lower() for kw in cup_keywords):
-            cup_factor = 1.1
+            cup_factor = 1.0 + cup_weight
 
-        lambda_home = max(0.5, xg_home * 1.15 * pos_factor * form_factor * weather_factor * cup_factor)
+        lambda_home = max(0.5, xg_home * home_adv * pos_factor * form_factor * weather_factor * cup_factor)
         lambda_away = max(0.5, xg_away * pos_factor * form_factor * weather_factor * cup_factor)
 
         return lambda_home, lambda_away

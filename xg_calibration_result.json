@@ -1,0 +1,11 @@
+{
+  "home_adv": 1.1,
+  "pos_weight": 0.01,
+  "form_weight": 0.15,
+  "weather_weight": 0.02,
+  "cup_weight": 0.05,
+  "log_likelihood": -12.307805861222098,
+  "brier_score": 0.15337493332397859,
+  "rmse_goals": 0.9664179540964667,
+  "timestamp": "2026-12-13T13:43:57.898293"
+}

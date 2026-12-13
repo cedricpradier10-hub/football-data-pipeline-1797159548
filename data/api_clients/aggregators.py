@@ -1,12 +1,14 @@
 """
 Aggregator API Clients
 OddsPortal, OddsChecker, Smarket for comprehensive odds comparison.
+Enhanced with Cloudflare bypass, header rotation, proxy support, and retry logic.
 """
 
 import json
 import logging
 import random
 import time
+import uuid
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -16,6 +18,267 @@ from bs4 import BeautifulSoup
 
 from .base_provider import BaseProvider, ProviderConfig, ProviderType, ProviderResponse, ProviderStatus
 from .scraper_base import BaseScraper
+
+# =============================================================================
+# Cloudflare Bypass Utilities
+# =============================================================================
+
+# Rotating User-Agents (Chrome 120-131 on Windows/macOS/Linux)
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+]
+
+# Accept-Language variations
+ACCEPT_LANGUAGES = [
+    "en-US,en;q=0.9,fr;q=0.8",
+    "en-GB,en;q=0.9,en-US;q=0.8",
+    "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+    "en-US,en;q=0.9",
+    "fr-FR,fr;q=0.9,en;q=0.8",
+]
+
+# Common HTTP headers that Cloudflare checks
+SEC_CH_UA = [
+    '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+    '"Google Chrome";v="130", "Chromium";v="130", "Not_A Brand";v="24"',
+    '"Google Chrome";v="129", "Chromium";v="129", "Not_A Brand";v="24"',
+]
+
+
+def get_random_headers() -> Dict[str, str]:
+    """Generate randomized headers that mimic real browsers."""
+    ua = random.choice(USER_AGENTS)
+    is_mac = "Macintosh" in ua
+    is_linux = "Linux" in ua
+    is_win = "Windows" in ua
+
+    sec_ch_ua = random.choice(SEC_CH_UA)
+    sec_ch_ua_platform = '"Windows"' if is_win else ('"macOS"' if is_mac else '"Linux"')
+    sec_ch_ua_mobile = "?0"
+
+    return {
+        "User-Agent": ua,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Accept-Language": random.choice(ACCEPT_LANGUAGES),
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Cache-Control": "max-age=0",
+        "sec-ch-ua": sec_ch_ua,
+        "sec-ch-ua-mobile": sec_ch_ua_mobile,
+        "sec-ch-ua-platform": sec_ch_ua_platform,
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "Upgrade-Insecure-Requests": "1",
+        "Connection": "keep-alive",
+    }
+
+
+class ProxyManager:
+    """Manage proxy rotation for Cloudflare bypass."""
+
+    def __init__(self, proxy_list: Optional[List[str]] = None):
+        self.proxies = proxy_list or []
+        self.current_index = 0
+        self.failed_proxies = set()
+
+    def add_proxy(self, proxy: str):
+        """Add a proxy to the pool."""
+        if proxy not in self.proxies:
+            self.proxies.append(proxy)
+
+    def get_proxy(self) -> Optional[Dict[str, str]]:
+        """Get next working proxy."""
+        if not self.proxies:
+            return None
+
+        for _ in range(len(self.proxies)):
+            proxy = self.proxies[self.current_index]
+            self.current_index = (self.current_index + 1) % len(self.proxies)
+            if proxy not in self.failed_proxies:
+                return {"http": proxy, "https": proxy}
+
+        return None
+
+    def mark_failed(self, proxy: str):
+        """Mark proxy as failed."""
+        self.failed_proxies.add(proxy)
+
+    def has_proxies(self) -> bool:
+        return len(self.proxies) > len(self.failed_proxies)
+
+
+# Global proxy manager (can be configured with residential proxies)
+PROXY_MANAGER = ProxyManager()
+
+
+class CloudflareBypassMixin:
+    """Mixin providing Cloudflare bypass capabilities."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._request_session_id = str(uuid.uuid4())[:8]
+        self._consecutive_failures = 0
+        self._last_successful_headers = None
+
+    def _get_cloudflare_headers(self) -> Dict[str, str]:
+        """Get headers optimized for Cloudflare bypass."""
+        headers = get_random_headers()
+
+        # Add session-specific headers
+        headers["X-Request-ID"] = self._request_session_id
+        headers["X-Forwarded-For"] = f"{random.randint(1,255)}.{random.randint(1,255)}.{random.randint(1,255)}.{random.randint(1,255)}"
+
+        return headers
+
+    def _fetch_page_with_retry(
+        self,
+        url: str,
+        wait_for: Optional[str] = None,
+        max_retries: int = 3,
+        base_delay: float = 2.0,
+    ) -> Optional[str]:
+        """
+        Fetch page with exponential backoff retry and Cloudflare detection.
+        """
+        last_exception = None
+
+        for attempt in range(max_retries):
+            try:
+                # Get fresh headers for each attempt
+                self._session.headers.update(self._get_cloudflare_headers())
+
+                # Try requests first with proxy
+                proxy = PROXY_MANAGER.get_proxy() if PROXY_MANAGER.has_proxies() else None
+
+                self._rate_limit()
+                response = self._session.get(
+                    url,
+                    timeout=self.config.timeout,
+                    proxies=proxy,
+                    allow_redirects=True
+                )
+                self._request_count += 1
+
+                if response.status_code == 200:
+                    content = response.text
+                    # Check for Cloudflare challenge
+                    if self._is_cloudflare_challenge(content):
+                        self.logger.warning(f"Cloudflare challenge detected on {url} (attempt {attempt + 1})")
+                        if proxy:
+                            PROXY_MANAGER.mark_failed(f"{proxy['http']}")
+                        self._consecutive_failures += 1
+                        # Fall through to Selenium
+                    else:
+                        self._consecutive_failures = 0
+                        self._last_successful_headers = dict(self._session.headers)
+                        return content
+
+                elif response.status_code == 429:
+                    self._status = ProviderStatus.RATE_LIMITED
+                    self.logger.warning(f"Rate limited (429) on {url}")
+                    delay = base_delay * (2 ** attempt) + random.uniform(0, 1)
+                    time.sleep(delay)
+                    continue
+
+                elif response.status_code in (401, 403):
+                    self._status = ProviderStatus.AUTH_ERROR
+                    self.logger.warning(f"Auth error ({response.status_code}) on {url}")
+                    break
+
+            except requests.exceptions.ProxyError as e:
+                self.logger.warning(f"Proxy error: {e}")
+                if proxy:
+                    PROXY_MANAGER.mark_failed(f"{proxy['http']}")
+            except requests.exceptions.RequestException as e:
+                last_exception = e
+                self.logger.debug(f"Requests failed for {url}: {e}")
+
+            # Exponential backoff with jitter
+            if attempt < max_retries - 1:
+                delay = base_delay * (2 ** attempt) + random.uniform(0, 1.5)
+                self.logger.debug(f"Retrying in {delay:.1f}s (attempt {attempt + 2}/{max_retries})")
+                time.sleep(delay)
+
+        # Fallback to Selenium if requests failed
+        if self._use_selenium:
+            self.logger.info(f"Falling back to Selenium for {url}")
+            return self._fetch_with_selenium(url, wait_for)
+
+        if last_exception:
+            self.logger.error(f"All retries failed for {url}: {last_exception}")
+
+        return None
+
+    def _is_cloudflare_challenge(self, content: str) -> bool:
+        """Detect Cloudflare challenge pages."""
+        cf_indicators = [
+            "challenge",
+            "cf-browser-verification",
+            "cf-challenge",
+            "checking your browser",
+            "please wait",
+            "ray id",
+            "cf-mitigated",
+            "attention required",
+            "ddos protection",
+        ]
+        content_lower = content.lower()
+        return any(indicator in content_lower for indicator in cf_indicators)
+
+    def _fetch_with_selenium(self, url: str, wait_for: Optional[str] = None) -> Optional[str]:
+        """Fetch using Selenium with enhanced anti-detection."""
+        driver = self._get_selenium_driver()
+        if not driver:
+            return None
+
+        try:
+            # Set custom headers via CDP if available
+            try:
+                driver.execute_cdp_cmd("Network.setExtraHTTPHeaders", {
+                    "headers": self._get_cloudflare_headers()
+                })
+            except Exception:
+                pass  # CDP not available
+
+            driver.get(url)
+
+            if wait_for:
+                from selenium.webdriver.support.ui import WebDriverWait
+                from selenium.webdriver.support import expected_conditions as EC
+                from selenium.webdriver.common.by import By
+                try:
+                    WebDriverWait(driver, 15).until(
+                        EC.presence_of_element_located((By.CSS_SELECTOR, wait_for))
+                    )
+                except Exception as e:
+                    self.logger.warning(f"Wait for '{wait_for}' timed out: {e}")
+
+            # Additional wait for dynamic content
+            time.sleep(random.uniform(3, 6))
+
+            # Check for Cloudflare in Selenium
+            page_source = driver.page_source
+            if self._is_cloudflare_challenge(page_source):
+                self.logger.error(f"Cloudflare challenge detected in Selenium for {url}")
+                # Try to wait for challenge to complete
+                time.sleep(10)
+                page_source = driver.page_source
+                if self._is_cloudflare_challenge(page_source):
+                    return None
+
+            return page_source
+
+        except Exception as e:
+            self.logger.error(f"Selenium error for {url}: {e}")
+            return None
 
 
 class OddsPortalScraper(BaseScraper):
