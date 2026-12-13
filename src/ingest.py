@@ -179,19 +179,13 @@ class OpenMatchdayIngestor:
             except:
                 parsed_date = date_str
 
-            home_score = self._safe_int(row.get('home_score') or row.get('FTHG'))
-            away_score = self._safe_int(row.get('away_score') or row.get('FTAG'))
-            ht_home = self._safe_int(row.get('ht_home_score') or row.get('HTHG'))
-            ht_away = self._safe_int(row.get('ht_away_score') or row.get('HTAG'))
+            # Support open-matchday column names (home, away, ft_home, ft_away, etc.)
+            home_score = self._safe_int(row.get('home_score') or row.get('FTHG') or row.get('ft_home') or row.get('ft_h'))
+            away_score = self._safe_int(row.get('away_score') or row.get('FTAG') or row.get('ft_away') or row.get('ft_a'))
+            ht_home = self._safe_int(row.get('ht_home_score') or row.get('HTHG') or row.get('ht_home') or row.get('ht_h'))
+            ht_away = self._safe_int(row.get('ht_away_score') or row.get('HTAG') or row.get('ht_away') or row.get('ht_a'))
 
-            result = None
-            if home_score is not None and away_score is not None:
-                if home_score > away_score:
-                    result = 'H'
-                elif home_score < away_score:
-                    result = 'A'
-                else:
-                    result = 'D'
+            result = str(row.get('ft_result') or row.get('result') or row.get('FTR', '')).upper() or None
 
             return MatchRecord(
                 match_id=match_id,
@@ -200,8 +194,8 @@ class OpenMatchdayIngestor:
                 country=self._league_to_country(league),
                 season=season,
                 date=parsed_date,
-                home_team=str(row.get('home_team', row.get('HomeTeam', ''))),
-                away_team=str(row.get('away_team', row.get('AwayTeam', ''))),
+                home_team=str(row.get('home_team') or row.get('HomeTeam') or row.get('home') or ''),
+                away_team=str(row.get('away_team') or row.get('AwayTeam') or row.get('away') or ''),
                 home_score=home_score,
                 away_score=away_score,
                 ht_home_score=ht_home,
@@ -210,18 +204,18 @@ class OpenMatchdayIngestor:
                 attendance=self._safe_int(row.get('attendance')),
                 referee=str(row.get('referee', '')) or None,
                 stadium=str(row.get('stadium', '')) or None,
-                xG_home=self._safe_float(row.get('xG_home') or row.get('Home_xG')),
-                xG_away=self._safe_float(row.get('xG_away') or row.get('Away_xG')),
-                shots_home=self._safe_int(row.get('shots_home') or row.get('HS')),
-                shots_away=self._safe_int(row.get('shots_away') or row.get('AS')),
-                shots_on_target_home=self._safe_int(row.get('shots_on_target_home') or row.get('HST')),
-                shots_on_target_away=self._safe_int(row.get('shots_on_target_away') or row.get('AST')),
-                corners_home=self._safe_int(row.get('corners_home') or row.get('HC')),
-                corners_away=self._safe_int(row.get('corners_away') or row.get('AC')),
-                cards_yellow_home=self._safe_int(row.get('cards_yellow_home') or row.get('HY')),
-                cards_yellow_away=self._safe_int(row.get('cards_yellow_away') or row.get('AY')),
-                cards_red_home=self._safe_int(row.get('cards_red_home') or row.get('HR')),
-                cards_red_away=self._safe_int(row.get('cards_red_away') or row.get('AR')),
+                xG_home=self._safe_float(row.get('xG_home') or row.get('Home_xG') or row.get('xg_home')),
+                xG_away=self._safe_float(row.get('xG_away') or row.get('Away_xG') or row.get('xg_away')),
+                shots_home=self._safe_int(row.get('shots_home') or row.get('HS') or row.get('home_shots')),
+                shots_away=self._safe_int(row.get('shots_away') or row.get('AS') or row.get('away_shots')),
+                shots_on_target_home=self._safe_int(row.get('shots_on_target_home') or row.get('HST') or row.get('home_target')),
+                shots_on_target_away=self._safe_int(row.get('shots_on_target_away') or row.get('AST') or row.get('away_target')),
+                corners_home=self._safe_int(row.get('corners_home') or row.get('HC') or row.get('home_corners')),
+                corners_away=self._safe_int(row.get('corners_away') or row.get('AC') or row.get('away_corners')),
+                cards_yellow_home=self._safe_int(row.get('cards_yellow_home') or row.get('HY') or row.get('home_yellow')),
+                cards_yellow_away=self._safe_int(row.get('cards_yellow_away') or row.get('AY') or row.get('away_yellow')),
+                cards_red_home=self._safe_int(row.get('cards_red_home') or row.get('HR') or row.get('home_red')),
+                cards_red_away=self._safe_int(row.get('cards_red_away') or row.get('AR') or row.get('away_red')),
                 elo_home_pre=None,
                 elo_away_pre=None,
                 market_value_home=None,
@@ -229,7 +223,7 @@ class OpenMatchdayIngestor:
                 odds_home=self._safe_float(row.get('odds_home') or row.get('B365H') or row.get('PSH')),
                 odds_draw=self._safe_float(row.get('odds_draw') or row.get('B365D') or row.get('PSD')),
                 odds_away=self._safe_float(row.get('odds_away') or row.get('B365A') or row.get('PSA')),
-                goal_times=str(row.get('goal_times', row.get('GoalTimes', ''))) or None,
+                goal_times=str(row.get('goal_times') or row.get('GoalTimes') or row.get('goal_minutes') or ''),
                 first_goal_time=self._safe_int(row.get('first_goal_time') or row.get('FirstGoalTime')),
                 created_at=datetime.utcnow().isoformat(),
                 updated_at=datetime.utcnow().isoformat()
