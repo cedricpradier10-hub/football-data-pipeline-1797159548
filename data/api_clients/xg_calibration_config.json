@@ -4,7 +4,7 @@
   "form_weight": 0.15,
   "weather_weight": 0.02,
   "cup_weight": 0.05,
-  "calibration_date": "2026-12-13T21:53:43.540217",
+  "calibration_date": "2026-12-13T22:30:26.491893",
   "matches_used": 51,
   "rmse": 0.7397,
   "log_likelihood": -129.09,

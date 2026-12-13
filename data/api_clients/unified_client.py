@@ -252,19 +252,11 @@ class UnifiedClient:
         except Exception as e:
             self.logger.warning(f"Could not register SofaScoreProvider: {e}")
 
-        # Auto-register BetclicClient (no API key needed - public scraper)
-        try:
-            from .bookmakers import BetclicClient
-            betclic_config = ProviderConfig(
-                name="betclic",
-                provider_type=ProviderType.WEB_SCRAPER,
-                base_url="https://www.betclic.fr",
-                rate_limit=0.5,  # Conservative rate limit for scraping
-                priority=5
-            )
-            self.register_provider(BetclicClient(betclic_config))
-        except Exception as e:
-            self.logger.warning(f"Could not register BetclicClient: {e}")
+        # NOTE: Selenium-based providers (Betclic, Unibet) are NOT auto-registered by default
+        # to avoid Selenium initialization delays.
+        # Use register_provider() to add them manually when needed.
+        # Example: client.register_provider(BetclicClient(config))
+        # Example: client.register_provider(UnibetClient(config))
 
         # Auto-register WinamaxClient (no API key needed - public API)
         try:
@@ -279,20 +271,6 @@ class UnifiedClient:
             self.register_provider(WinamaxClient(winamax_config))
         except Exception as e:
             self.logger.warning(f"Could not register WinamaxClient: {e}")
-
-        # Auto-register UnibetClient (no API key needed - public scraper)
-        try:
-            from .bookmakers import UnibetClient
-            unibet_config = ProviderConfig(
-                name="unibet",
-                provider_type=ProviderType.WEB_SCRAPER,
-                base_url="https://www.unibet.fr",
-                rate_limit=0.5,
-                priority=4
-            )
-            self.register_provider(UnibetClient(unibet_config))
-        except Exception as e:
-            self.logger.warning(f"Could not register UnibetClient: {e}")
 
         # Auto-register PinnacleClient (API requires institutional key)
         try:
@@ -323,27 +301,10 @@ class UnifiedClient:
             self.logger.warning(f"Could not register BetfairExchangeClient: {e}")
         self.register_provider(BetfairExchangeClient(betfair_config))
 
-        # Auto-register OddsPortalScraper (requires Selenium)
-        from .aggregators import OddsPortalScraper
-        oddsportal_config = ProviderConfig(
-            name="oddsportal",
-            provider_type=ProviderType.WEB_SCRAPER,
-            base_url="https://www.oddsportal.com",
-            rate_limit=1.0,
-            priority=2
-        )
-        self.register_provider(OddsPortalScraper(oddsportal_config))
-
-        # Auto-register OddsCheckerScraper (requires Selenium)
-        from .aggregators import OddsCheckerScraper
-        oddschecker_config = ProviderConfig(
-            name="oddschecker",
-            provider_type=ProviderType.WEB_SCRAPER,
-            base_url="https://www.oddschecker.com",
-            rate_limit=1.0,
-            priority=2
-        )
-        self.register_provider(OddsCheckerScraper(oddschecker_config))
+        # NOTE: Selenium-based providers (OddsPortal, OddsChecker, FlashScore)
+        # are NOT auto-registered by default to avoid Selenium initialization delays.
+        # Use register_provider() to add them manually when needed.
+        # Example: client.register_provider(FlashScoreScraper(config))
 
         # Auto-register SmarketClient (API REST)
         from .aggregators import SmarketClient

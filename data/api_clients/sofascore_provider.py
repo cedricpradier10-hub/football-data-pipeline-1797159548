@@ -4,6 +4,8 @@ SofaScore Provider - Wrapper for SofascoreClient to integrate with provider syst
 The SofascoreClient class (sofascore.py) provides full API access to https://api.sofascore.com
 but doesn't inherit from BaseProvider. This wrapper implements the BaseProvider interface
 using SofascoreClient internally.
+
+Enhanced with CloudflareBypassMixin for proxy support and Cloudflare bypass.
 """
 
 import logging
@@ -12,15 +14,17 @@ from typing import Dict, List, Optional
 
 from .base_provider import BaseProvider, ProviderConfig, ProviderType, ProviderResponse, ProviderStatus
 from .sofascore import SofascoreClient
+from .aggregators import CloudflareBypassMixin
 
 logger = logging.getLogger(__name__)
 
 
-class SofaScoreProvider(BaseProvider):
+class SofaScoreProvider(CloudflareBypassMixin, BaseProvider):
     """Provider wrapping SofascoreClient for the unified pipeline."""
 
     def __init__(self, config: ProviderConfig, data_dir: Optional[str] = None):
-        super().__init__(config)
+        CloudflareBypassMixin.__init__(self, config)
+        BaseProvider.__init__(self, config)
         self.client = SofascoreClient(data_dir=data_dir)
 
     # ---- Fixtures ----

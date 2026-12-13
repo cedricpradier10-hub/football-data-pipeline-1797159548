@@ -58,8 +58,10 @@ class SofascoreClient:
         except Exception:
             pass
 
-    def _get(self, url: str, params: Optional[Dict] = None, no_cache: bool = False) -> Dict:
-        """Effectue une requête GET avec mise en cache (mémoire + disque) et headers appropriés."""
+    def _make_request(self, url: str, params: Optional[Dict] = None, no_cache: bool = False) -> Dict:
+        """Effectue une requête GET via le CloudflareBypassMixin du provider parent.
+        Si ce client est utilisé standalone, fallback sur requests direct.
+        """
         cache_key = url
 
         # 1. Vérifier cache mémoire
@@ -77,6 +79,22 @@ class SofascoreClient:
         if cache_key in self._failed_endpoints:
             return {}
 
+        # Check if we have a parent provider with CloudflareBypassMixin
+        if hasattr(self, '_parent_provider') and hasattr(self._parent_provider, '_fetch_page_with_retry'):
+            html = self._parent_provider._fetch_page_with_retry(url, max_retries=3)
+            if html:
+                try:
+                    data = json.loads(html)
+                    self._cache[cache_key] = data
+                    self._save_to_disk(cache_key, data)
+                    return data
+                except json.JSONDecodeError:
+                    pass
+            # If Cloudflare bypass failed, mark as failed and return empty
+            self._failed_endpoints.add(cache_key)
+            return {}
+
+        # Fallback: direct requests (for standalone usage)
         import requests
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
