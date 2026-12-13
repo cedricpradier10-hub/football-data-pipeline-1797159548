@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 
 from .base_provider import BaseProvider, ProviderConfig, ProviderType, ProviderResponse, ProviderStatus
 from .scraper_base import BaseScraper
+from .aggregators import CloudflareBypassMixin
 
 
 class BetclicClient(BaseScraper):
@@ -548,7 +549,7 @@ class Bet365Client(BaseScraper):
         return html is not None
 
 
-class UnibetClient(BaseScraper):
+class UnibetClient(CloudflareBypassMixin, BaseScraper):
     """Unibet.fr odds client.
 
     Updated selectors for Unibet Angular site (v2024+):
@@ -558,12 +559,15 @@ class UnibetClient(BaseScraper):
     - Date/time: time.psel-timer
     - Team names: span.psel-opponent__name
     - Scoreboard: div.psel-scoreboard
+    - Odds: data-odd attributes on market buttons
     """
 
     BASE_URL = "https://www.unibet.fr"
 
     def __init__(self, config: ProviderConfig):
-        super().__init__(config)
+        CloudflareBypassMixin.__init__(self, config)
+        BaseScraper.__init__(self, config)
+        self._use_selenium = True
 
     def get_fixtures(
         self,
@@ -573,7 +577,7 @@ class UnibetClient(BaseScraper):
     ) -> List[Dict]:
         """Get fixtures from Unibet football page."""
         url = f"{self.BASE_URL}/fr/sports/football"
-        html = self._fetch_page(url, wait_for="psel-event-main")
+        html = self._fetch_page_with_retry(url, wait_for="psel-event-main", max_retries=3)
         if not html:
             return []
 
@@ -638,49 +642,76 @@ class UnibetClient(BaseScraper):
         away_team: Optional[str] = None,
         league_id: Optional[str] = None
     ) -> List[Dict]:
-        """Get odds from Unibet."""
+        """Get odds from Unibet using modern Angular selectors."""
         if not home_team or not away_team:
             return []
 
         url = f"{self.BASE_URL}/fr/sports/football"
-        html = self._fetch_page(url)
+        html = self._fetch_page_with_retry(url, wait_for="psel-event-main", max_retries=3)
         if not html:
             return []
 
         soup = self._parse_with_soup(html)
         odds = []
 
-        for match_elem in soup.select(".event-row"):
+        # Custom tag: <psel-event-main class="psel-event">
+        for match_elem in soup.find_all("psel-event-main", class_="psel-event"):
             try:
-                home_elem = match_elem.select_one("[data-test-id*='home'], .home-team")
-                away_elem = match_elem.select_one("[data-test-id*='away'], .away-team")
-
-                if not home_elem or not away_elem:
+                # Get teams from scoreboard
+                opponent_elems = match_elem.select(".psel-opponent__name")
+                if len(opponent_elems) < 2:
                     continue
 
-                h_name = home_elem.get_text(strip=True).lower()
-                a_name = away_elem.get_text(strip=True).lower()
+                h_name = opponent_elems[0].get_text(strip=True).lower()
+                a_name = opponent_elems[1].get_text(strip=True).lower()
 
-                if home_team.lower() in h_name and away_team.lower() in a_name:
-                    match_odds = {"provider": "unibet", "fixture_id": fixture_id}
+                # Match teams (fuzzy match)
+                if home_team.lower() not in h_name or away_team.lower() not in a_name:
+                    continue
 
-                    odd_home = match_elem.select_one("[data-odd*='1'], .odd-home")
-                    odd_draw = match_elem.select_one("[data-odd*='X'], .odd-draw")
-                    odd_away = match_elem.select_one("[data-odd*='2'], .odd-away")
+                # Extract odds from market buttons
+                match_odds = {"provider": "unibet", "fixture_id": fixture_id}
 
-                    if odd_home:
-                        match_odds["home_odds"] = float(odd_home.get_text(strip=True).replace(",", "."))
-                    if odd_draw:
-                        match_odds["draw_odds"] = float(odd_draw.get_text(strip=True).replace(",", "."))
-                    if odd_away:
-                        match_odds["away_odds"] = float(odd_away.get_text(strip=True).replace(",", "."))
+                # Find odds in the market buttons
+                for market_btn in match_elem.select("[data-odd]"):
+                    odd_value = market_btn.get("data-odd")
+                    odd_label = market_btn.get("data-odd-label", "").lower()
 
+                    if not odd_value:
+                        continue
+
+                    try:
+                        odd_val = float(odd_value.replace(",", "."))
+                    except ValueError:
+                        continue
+
+                    # Map label to market type
+                    if "1" in odd_label or "victoire" in odd_label or "home" in odd_label:
+                        match_odds["home_odds"] = float(odd_value.replace(",", "."))
+                    elif "x" in odd_label or "nul" in odd_label or "draw" in odd_label:
+                        match_odds["draw_odds"] = float(odd_value.replace(",", "."))
+                    elif "2" in odd_label or "away" in odd_label:
+                        match_odds["away_odds"] = float(odd_value.replace(",", "."))
+
+                if any(k in match_odds for k in ["home_odds", "draw_odds", "away_odds"]):
                     odds.append(match_odds)
                     break
             except Exception as e:
                 self.logger.debug(f"Unibet odds parse error: {e}")
 
         return odds
+
+    def get_standings(self, league_id: str, season_id: Optional[int] = None) -> List[Dict]:
+        return []
+
+    def get_livescores(self) -> List[Dict]:
+        return []
+
+    def health_check(self) -> bool:
+        """Check Unibet football page accessibility."""
+        html = self._fetch_page_with_retry(f"{self.BASE_URL}/fr/sports/football",
+                                            wait_for="psel-event-main", max_retries=2)
+        return html is not None and "psel-event-main" in html
 
     def get_standings(self, league_id: str, season_id: Optional[int] = None) -> List[Dict]:
         return []

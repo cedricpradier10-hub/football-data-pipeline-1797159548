@@ -41,12 +41,8 @@ from .bookmakers import (
 
 from .predictor_v2 import PredictorV2
 
-from .aggregators import (
-    OddsPortalScraper,
-    OddsCheckerScraper,
-    SmarketClient,
-    BetfairExchangeClient,
-)
+# Aggregators imported lazily to allow proxy configuration before import
+# Use get_aggregators() or direct import from .aggregators when needed
 
 __all__ = [
     # Base
@@ -80,9 +76,9 @@ __all__ = [
     "UnibetClient",
     "PinnacleClient",
     "PMUClient",
-    # Aggregators
-    "OddsPortalScraper",
-    "OddsCheckerScraper",
-    "SmarketClient",
-    "BetfairExchangeClient",
+    # Aggregators (lazy import - use from .aggregators import ...)
+    # "OddsPortalScraper",
+    # "OddsCheckerScraper",
+    # "SmarketClient",
+    # "BetfairExchangeClient",
 ]
