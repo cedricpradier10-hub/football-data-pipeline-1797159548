@@ -1,0 +1,19 @@
+# Proxy configuration file for Cloudflare bypass
+# One proxy per line, format: http://user:pass@host:port
+# Lines starting with # are comments
+
+# Example residential proxies (replace with actual proxies):
+# http://user1:pass1@proxy1.example.com:8080
+# http://user2:pass2@proxy2.example.com:8080
+# http://user3:pass3@proxy3.example.com:8080
+
+# Free proxy lists can be found at:
+# - https://github.com/proxifly/free-proxy-list
+# - https://github.com/TheSpeedX/SOCKS-List
+# - https://free-proxy-list.net/
+
+# For production, consider paid residential proxy services:
+# - Smartproxy: https://www.smartproxy.com/
+# - BrightData: https://brightdata.com/
+# - Oxylabs: https://oxylabs.io/
+# - ScraperAPI: https://www.scraperapi.com/

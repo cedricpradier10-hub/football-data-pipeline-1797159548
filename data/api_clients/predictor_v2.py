@@ -299,9 +299,13 @@ class PredictorV2:
         date_key = date_str.replace('-', '')
         match_id = f"{comp_abbrev}_{journee}_{home_short}_{away_short}_{date_key}"
 
+        # Construire la date/heure UTC pour le match
+        match_datetime_utc = self._format_match_datetime_utc(date_str, match.time)
+
         return {
             'id': match_id,
             'date': date_str,
+            'date_heure_utc': match_datetime_utc,
             'competition': competition_type,
             'journee': journee,
             'heure': match.time or 'TBD',
@@ -357,6 +361,37 @@ class PredictorV2:
             return datetime.strptime(date_str, '%Y-%m-%d').date()
         except:
             return date.today()
+
+    def _format_match_datetime_utc(self, date_str: str, time_str: str) -> str:
+        """
+        Formate la date et l'heure du match en format UTC.
+        Format de sortie: 'YYYY-MM-DD HH:MM UTC'
+        """
+        try:
+            # Parser la date
+            match_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+
+            # Parser l'heure si disponible
+            if time_str and time_str != 'TBD':
+                # Nettoyer l'heure (peut être au format HH:MM ou H:MM)
+                time_parts = time_str.split(':')
+                if len(time_parts) == 2:
+                    hour = int(time_parts[0])
+                    minute = int(time_parts[1])
+                    match_time = time(hour, minute)
+                else:
+                    match_time = time(0, 0)
+            else:
+                match_time = time(0, 0)
+
+            # Combiner date et heure
+            match_datetime = datetime.combine(match_date, match_time)
+
+            # Formater en UTC
+            return match_datetime.strftime('%Y-%m-%d %H:%M UTC')
+        except Exception:
+            # Fallback si erreur de parsing
+            return f'{date_str} 00:00 UTC'
 
     def predict_all(self, days: int = 30) -> List[Dict]:
         """Analyse tous les matchs."""

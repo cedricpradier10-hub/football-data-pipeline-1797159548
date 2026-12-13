@@ -119,6 +119,74 @@ class ProxyManager:
 PROXY_MANAGER = ProxyManager()
 
 
+def _init_proxy_manager():
+    """Initialize proxy manager from environment variables."""
+    import os
+    env_proxies = os.environ.get("PROXY_URL") or os.environ.get("PROXIES")
+    if env_proxies:
+        proxies = [p.strip() for p in env_proxies.split(",") if p.strip()]
+        for p in proxies:
+            PROXY_MANAGER.add_proxy(p)
+
+
+# Proxy manager is initialized on-demand via configure_proxies_from_env()
+# Users can call this function or set environment variables before importing
+# the aggregators module, or use load_proxies_from_file() manually.
+
+
+def load_proxies_from_file(filepath: str) -> int:
+    """Load proxies from a text file (one per line)."""
+    import os
+    count = 0
+    if os.path.exists(filepath):
+        with open(filepath, "r") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#"):
+                    PROXY_MANAGER.add_proxy(line)
+                    count += 1
+    return count
+
+
+def configure_proxies_from_env() -> int:
+    """Configure proxies from environment variables.
+
+    Supported formats:
+    - PROXY_URL=http://user:pass@host:port
+    - PROXIES=http://host1:port,http://host2:port
+    - PROXY_FILE=/path/to/proxies.txt
+    """
+    import os
+    count = 0
+
+    # Single proxy
+    proxy_url = os.environ.get("PROXY_URL")
+    if proxy_url:
+        PROXY_MANAGER.add_proxy(proxy_url.strip())
+        count += 1
+
+    # Multiple proxies (comma-separated)
+    proxies = os.environ.get("PROXIES")
+    if proxies:
+        for p in proxies.split(","):
+            p = p.strip()
+            if p:
+                PROXY_MANAGER.add_proxy(p)
+                count += 1
+
+    # Proxy file
+    proxy_file = os.environ.get("PROXY_FILE")
+    if proxy_file:
+        count += load_proxies_from_file(proxy_file)
+
+    return count
+
+
+# Proxy manager is initialized on-demand via configure_proxies_from_env()
+# Users can call this function or set environment variables before importing
+# the aggregators module, or use load_proxies_from_file() manually.
+
+
 class CloudflareBypassMixin:
     """Mixin providing Cloudflare bypass capabilities."""
 
@@ -127,6 +195,25 @@ class CloudflareBypassMixin:
         self._request_session_id = str(uuid.uuid4())[:8]
         self._consecutive_failures = 0
         self._last_successful_headers = None
+
+    def configure_proxies(self, proxies: Optional[List[str]] = None, proxy_file: Optional[str] = None):
+        """Configure proxies for this scraper instance.
+
+        Args:
+            proxies: List of proxy URLs (http://user:pass@host:port)
+            proxy_file: Path to file with proxies (one per line)
+        """
+        if proxies:
+            for p in proxies:
+                PROXY_MANAGER.add_proxy(p)
+        if proxy_file:
+            load_proxies_from_file(proxy_file)
+
+        self.logger.info(f"Configured proxies for {self.config.name}: {len(PROXY_MANAGER.proxies)} total")
+
+    def get_current_proxy(self) -> Optional[Dict[str, str]]:
+        """Get current proxy from manager."""
+        return PROXY_MANAGER.get_proxy()
 
     def _get_cloudflare_headers(self) -> Dict[str, str]:
         """Get headers optimized for Cloudflare bypass."""
@@ -281,13 +368,18 @@ class CloudflareBypassMixin:
             return None
 
 
-class OddsPortalScraper(BaseScraper):
-    """OddsPortal.com scraper for historical odds and comparison."""
+class OddsPortalScraper(CloudflareBypassMixin, BaseScraper):
+    """OddsPortal.com scraper for historical odds and comparison.
+
+    Enhanced with Cloudflare bypass, header rotation, and proxy support.
+    """
 
     BASE_URL = "https://www.oddsportal.com"
 
     def __init__(self, config: ProviderConfig):
-        super().__init__(config)
+        # Initialize CloudflareMixin first, then BaseScraper
+        CloudflareBypassMixin.__init__(self, config)
+        BaseScraper.__init__(self, config)
         self._use_selenium = True  # OddsPortal requires JS rendering
 
     def get_fixtures(
@@ -301,7 +393,7 @@ class OddsPortalScraper(BaseScraper):
             date_from = date.today().strftime("%Y-%m-%d")
 
         url = f"{self.BASE_URL}/soccer/results/"
-        html = self._fetch_page(url, wait_for=".deactivate")
+        html = self._fetch_page_with_retry(url, wait_for=".deactivate", max_retries=3)
         if not html:
             return []
 
@@ -409,13 +501,18 @@ class OddsPortalScraper(BaseScraper):
         return html is not None
 
 
-class OddsCheckerScraper(BaseScraper):
-    """OddsChecker.com scraper for UK bookmaker odds."""
+class OddsCheckerScraper(CloudflareBypassMixin, BaseScraper):
+    """OddsChecker.com scraper for UK bookmaker odds.
+
+    Enhanced with Cloudflare bypass, header rotation, proxy support, and retry logic.
+    """
 
     BASE_URL = "https://www.oddschecker.com"
 
     def __init__(self, config: ProviderConfig):
-        super().__init__(config)
+        # Initialize CloudflareMixin first, then BaseScraper
+        CloudflareBypassMixin.__init__(self, config)
+        BaseScraper.__init__(self, config)
         self._use_selenium = True
 
     def get_fixtures(
@@ -428,9 +525,8 @@ class OddsCheckerScraper(BaseScraper):
         if not date_from:
             date_from = date.today().strftime("%Y-%m-%d")
 
-        # UK football page
         url = f"{self.BASE_URL}/football/english/premier-league"
-        html = self._fetch_page(url, wait_for=".event")
+        html = self._fetch_page_with_retry(url, wait_for=".event", max_retries=3)
         if not html:
             return []
 
@@ -476,7 +572,7 @@ class OddsCheckerScraper(BaseScraper):
         if not home_team or not away_team:
             return []
 
-        # OddsChecker has specific URLs per match
+        # Search for match using Selenium
         return []
 
     def get_standings(self, league_id: str, season_id: Optional[int] = None) -> List[Dict]:
@@ -486,7 +582,7 @@ class OddsCheckerScraper(BaseScraper):
         return []
 
     def health_check(self) -> bool:
-        html = self._fetch_page(self.BASE_URL)
+        html = self._fetch_page_with_retry(self.BASE_URL, max_retries=2)
         return html is not None
 
 

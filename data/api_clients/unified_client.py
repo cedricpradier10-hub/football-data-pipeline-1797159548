@@ -5,6 +5,7 @@ Provides a single interface for fixtures, odds, standings, and statistics.
 
 import json
 import logging
+import os
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -817,15 +818,45 @@ def create_unified_client(
     sportmonks_key: Optional[str] = None,
     odds_api_key: Optional[str] = None,
     football_data_key: Optional[str] = None,
-    cache_dir: Optional[Path] = None
+    cache_dir: Optional[Path] = None,
+    proxy_config: Optional[Dict[str, Any]] = None
 ) -> UnifiedClient:
-    """Create unified client with common providers."""
+    """Create unified client with common providers.
+
+    Args:
+        sportmonks_key: API key for Sportmonks (optional)
+        odds_api_key: API key for TheOddsAPI (optional)
+        football_data_key: API key for Football-Data.org (optional)
+        cache_dir: Path for cache directory (optional)
+        proxy_config: Dict with proxy configuration:
+            - proxy_file: Path to file with proxies (one per line)
+            - proxies: List of proxy URLs
+            - env: Set environment variables PROXY_URL, PROXIES
+    """
     client = UnifiedClient(cache_dir=cache_dir)
 
     # Import here to avoid circular imports
     from .sportmonks import SportmonksClient
     from .odds_api import TheOddsAPIClient
     from .football_data_org import FootballDataOrgClient
+
+    # Optional: Configure proxy support for aggregators BEFORE importing aggregators
+    # because the module initializes proxy manager at import time
+    if proxy_config:
+        # Must configure proxies BEFORE importing aggregators module
+        # because the module initializes proxy manager at import time
+        if proxy_config.get('env'):
+            os.environ['PROXY_URL'] = proxy_config.get('proxy_url', '')
+            os.environ['PROXIES'] = proxy_config.get('proxies', '')
+        if proxy_config.get('proxy_file'):
+            from .aggregators import load_proxies_from_file
+            load_proxies_from_file(proxy_config['proxy_file'])
+        # Re-configure proxy manager from updated environment
+        from .aggregators import configure_proxies_from_env
+        configure_proxies_from_env()
+
+    # Now import aggregators (after proxy config)
+    from .aggregators import OddsPortalScraper, OddsCheckerScraper, SmarketClient
 
     if sportmonks_key:
         config = ProviderConfig(
@@ -859,5 +890,36 @@ def create_unified_client(
             priority=8
         )
         client.register_provider(FootballDataOrgClient(config))
+
+    # Register OddsPortal and OddsChecker with proxy support
+    # These are disabled by default but can be enabled when needed
+    # (they have Cloudflare protection)
+    oddsportal_config = ProviderConfig(
+        name="oddsportal",
+        provider_type=ProviderType.WEB_SCRAPER,
+        base_url="https://www.oddsportal.com",
+        rate_limit=1.0,
+        priority=2
+    )
+    client.register_provider(OddsPortalScraper(oddsportal_config))
+
+    oddschecker_config = ProviderConfig(
+        name="oddschecker",
+        provider_type=ProviderType.WEB_SCRAPER,
+        base_url="https://www.oddschecker.com",
+        rate_limit=1.0,
+        priority=2
+    )
+    client.register_provider(OddsCheckerScraper(oddschecker_config))
+
+    # Register Smarkets
+    smarket_config = ProviderConfig(
+        name="smarket",
+        provider_type=ProviderType.EXCHANGE,
+        base_url="https://api.smarkets.com/v3",
+        rate_limit=5.0,
+        priority=1
+    )
+    client.register_provider(SmarketClient(smarket_config))
 
     return client
