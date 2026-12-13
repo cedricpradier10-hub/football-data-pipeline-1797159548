@@ -4,8 +4,8 @@
   "form_weight": 0.15,
   "weather_weight": 0.02,
   "cup_weight": 0.05,
-  "log_likelihood": -65.52803697939673,
-  "brier_score": 0.14547332756087578,
-  "rmse_goals": 0.9282012743189835,
-  "timestamp": "2026-12-13T18:04:00.523393"
+  "log_likelihood": -129.09048311786069,
+  "brier_score": 0.13886719035373077,
+  "rmse_goals": 0.7397157637425842,
+  "timestamp": "2026-12-13T21:51:39.794787"
 }
