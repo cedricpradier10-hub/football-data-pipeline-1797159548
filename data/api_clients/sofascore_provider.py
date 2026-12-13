@@ -25,7 +25,10 @@ class SofaScoreProvider(CloudflareBypassMixin, BaseProvider):
     def __init__(self, config: ProviderConfig, data_dir: Optional[str] = None):
         CloudflareBypassMixin.__init__(self, config)
         BaseProvider.__init__(self, config)
+        # Add _use_selenium attribute expected by CloudflareBypassMixin
+        self._use_selenium = getattr(config, 'use_selenium', False)
         self.client = SofascoreClient(data_dir=data_dir)
+        self.client.set_parent_provider(self)
 
     # ---- Fixtures ----
 

@@ -121,7 +121,11 @@ class SofascoreClient:
     def get_config(self) -> Dict:
         """Récupère la configuration initiale de l'API (tournois, ligues)."""
         url = f"{self.SOFASCORE_API}config/default-unique-tournaments/EN/football"
-        return self._get(url)
+        return self._make_request(url)
+
+    def set_parent_provider(self, provider):
+        """Set parent provider for Cloudflare bypass integration."""
+        self._parent_provider = provider
 
     def get_leagues(self) -> List[Dict]:
         """Récupère la liste de toutes les ligues disponibles."""
@@ -138,7 +142,7 @@ class SofascoreClient:
     def get_seasons(self, league_id: int) -> List[Dict]:
         """Récupère les saisons disponibles pour une ligue."""
         url = f"{self.SOFASCORE_API}unique-tournament/{league_id}/seasons"
-        data = self._get(url)
+        data = self._make_request(url)
         seasons = []
         for season in data.get("seasons", []):
             seasons.append({
@@ -160,7 +164,7 @@ class SofascoreClient:
             return []
 
         url = f"{self.SOFASCORE_API}unique-tournament/{league_id}/season/{season_id}/events"
-        data = self._get(url)
+        data = self._make_request(url)
 
         matches = []
         for event in data.get("events", []):
@@ -186,7 +190,7 @@ class SofascoreClient:
     def get_live_matches(self) -> List[Dict]:
         """Récupère les matchs en cours."""
         url = f"{self.SOFASCORE_API}events/live"
-        data = self._get(url)
+        data = self._make_request(url)
 
         matches = []
         for event in data.get("events", []):
@@ -202,7 +206,7 @@ class SofascoreClient:
     def get_match_detail(self, game_id: int) -> Optional[Dict]:
         """Récupère les détails d'un match spécifique."""
         url = f"{self.SOFASCORE_API}events/{game_id}"
-        data = self._get(url)
+        data = self._make_request(url)
 
         if not data:
             return None
@@ -226,7 +230,7 @@ class SofascoreClient:
     def get_tournament_standings(self, league_id: int, season_id: int) -> Optional[pd.DataFrame]:
         """Récupère le classement d'un tournoi."""
         url = f"{self.SOFASCORE_API}unique-tournament/{league_id}/season/{season_id}/standings/total"
-        data = self._get(url)
+        data = self._make_request(url)
 
         if not data or "standings" not in data:
             return None
