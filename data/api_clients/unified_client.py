@@ -843,11 +843,12 @@ def create_unified_client(
     # Optional: Configure proxy support for aggregators BEFORE importing aggregators
     # because the module initializes proxy manager at import time
     if proxy_config:
-        # Must configure proxies BEFORE importing aggregators module
-        # because the module initializes proxy manager at import time
+        # Set environment variables if provided in config (don't overwrite existing)
         if proxy_config.get('env'):
-            os.environ['PROXY_URL'] = proxy_config.get('proxy_url', '')
-            os.environ['PROXIES'] = proxy_config.get('proxies', '')
+            if proxy_config.get('proxy_url'):
+                os.environ['PROXY_URL'] = proxy_config.get('proxy_url')
+            if proxy_config.get('proxies'):
+                os.environ['PROXIES'] = proxy_config.get('proxies')
         if proxy_config.get('proxy_file'):
             from .aggregators import load_proxies_from_file
             load_proxies_from_file(proxy_config['proxy_file'])
