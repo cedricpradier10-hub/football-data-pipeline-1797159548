@@ -36,8 +36,6 @@ jobs:
           python -m src.ingest \
             --sources open_matchday football_data_co_uk football_charts_mcp \
             --format both
-        env:
-          # FOOTBALL_CHARTS_API_KEY: ${{ secrets.FOOTBALL_CHARTS_API_KEY }}
 
       - name: Verify output
         run: |
